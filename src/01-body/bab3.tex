@@ -1,0 +1,289 @@
+\chapter{DESAIN SISTEM}
+
+Bab ini memaparkan desain sistem \emph{procedural room-based dungeon generation} berbasis \emph{layered Directed Acyclic Graph} (layered DAG) yang diimplementasikan pada Godot Engine 4.x menggunakan \emph{GDScript}. Sistem ini mencakup mekanisme validasi konektivitas berbasis \emph{flood fill} DFS untuk memastikan dungeon selalu dapat diselesaikan pemain, serta modul evaluasi menggunakan metrik struktural graf untuk mengukur variasi topologi secara kuantitatif.
+
+\section{DESKRIPSI SOLUSI}
+
+Proyek akhir ini mengimplementasikan sistem \emph{procedural room-based dungeon generation} yang merepresentasikan dungeon sebagai graf berarah berlapis, di mana setiap lapisan mewakili satu tahap progres permainan dan setiap simpul mewakili sebuah ruangan. Pendekatan lain yang umum digunakan seperti BSP, \emph{random room placement}, maupun graf linear cenderung menghasilkan topologi yang seragam atau sulit dikontrol desainer secara struktural. Layered DAG mengatasi keterbatasan itu dengan membentuk jalur paralel yang konvergen antarlapisan, menghasilkan variasi topologi lebih tinggi sementara arah progres permainan tetap terjaga.
+
+\begin{table}[H]
+  \centering
+  \small\singlespacing
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Perbandingan pendekatan generasi dungeon}
+  \label{tab:pendekatan-dungeon}
+  \begin{tabularx}{\linewidth}{|Z{1.07}|Z{.85}|Z{.94}|Z{.98}|Z{1.16}|}
+    \hline
+    \rowcolor[HTML]{FFC000}
+    \textbf{Pendekatan} &
+    \textbf{Variasi} \textbf{\emph{Topologi}} &
+    \textbf{\emph{Kontrol}} \textbf{Struktural} &
+    \textbf{Jaminan Konektivitas} &
+    \textbf{Kompatibilitas Tipe Ruangan} \\
+    \hline
+    Binary Space Partitioning (BSP) &
+    Sedang &
+    Rendah &
+    Tinggi &
+    Terbatas \\
+    \hline
+    Random \emph{Room} Placement &
+    Tinggi &
+    Sangat Rendah &
+    Tidak Terjamin &
+    Sedang \\
+    \hline
+    Linear Graph &
+    Rendah &
+    Tinggi &
+    Terjamin &
+    Tinggi \\
+    \hline
+    \rowcolor[HTML]{E2EFDA}
+    \textbf{\emph{Layered}} \textbf{DAG (Usulan)} &
+    Tinggi &
+    Tinggi &
+    Terjamin &
+    Tinggi \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{METODOLOGI PENGEMBANGAN SISTEM}
+
+Pengembangan sistem \emph{procedural room-based dungeon generation} pada penelitian ini dilaksanakan melalui lima tahap yang berurutan: analisis kebutuhan, perancangan arsitektur, pengembangan komponen, implementasi dalam proyek \emph{game}, dan evaluasi. Urutan ini bukan konvensi semata. Sistem PCG bersifat bergantung lapisan: representasi \emph{data} yang dipilih di awal menentukan bagaimana \emph{generator} bekerja, mekanisme validasi bergantung pada struktur graf yang disepakati, dan metrik evaluasi hanya bermakna jika rancangan sistem sudah jelas sebelum pengukuran dilakukan. Menetapkan kebutuhan dan rancangan secara eksplisit di awal membuat setiap keputusan teknikal dapat ditelusuri ke akar permasalahannya.
+
+\subsection{Analisis Kebutuhan Sistem Generasi Dungeon}
+
+Game yang dikembangkan adalah \emph{roguelite 2D top-down} dengan sistem \emph{party} maksimal tiga karakter. Karakter yang gugur hilang permanen untuk sesi tersebut; jika seluruh \emph{party} gugur, pemain kembali ke \emph{lobby} dan sesi berakhir. Permainan memiliki dua area. \emph{Lobby} adalah \emph{scene} statis di luar sistem PCG, tempat pemain mempersiapkan \emph{party} sebelum memasuki dungeon. Setiap kali pemain bertransisi ke dungeon, sistem membangun struktur baru secara prosedural dari awal.
+
+Dungeon direpresentasikan sebagai \emph{Directed Acyclic Graph} (DAG) berlapis, di mana setiap lapisan berisi satu atau lebih ruangan dan koneksi hanya terbentuk ke lapisan berikutnya. Pemain memulai dari lapisan pertama, memilih jalur yang tersedia di tiap transisi, dan berakhir di ruangan \emph{BOSS} pada lapisan terakhir. Variasi topologi antar sesi muncul dari perbedaan jumlah ruangan per lapisan dan pola koneksi yang terbentuk.
+
+Sistem menggunakan \emph{seed} nilai integer sebagai titik awal kalkulasi acak untuk mereproduksi hasil generasi. \emph{Seed} identik selalu menghasilkan dungeon yang sama; \emph{seed} bernilai 0 membuat sistem memilih \emph{seed} secara acak.
+
+Dungeon terdiri dari empat tipe ruangan berdasarkan fungsinya dalam alur permainan, sebagaimana ditampilkan pada Tabel~\ref{tab:tipe-ruangan}.
+
+\begin{table}[H]
+  \centering
+  \small\singlespacing
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{|Z{.70}|Z{1.54}|Z{.76}|}
+    \hline
+    \rowcolor[HTML]{FFC000}
+    \textbf{Tipe Ruangan} &
+    \textbf{\emph{Fungsi}} &
+    Posisi dalam Graf \\
+    \hline
+    \textbf{\emph{BATTLE}} &
+    Ruangan pertempuran melawan musuh &
+    Lapisan awal hingga tengah \\
+    \hline
+    \textbf{\emph{SAFE}} &
+    Ruangan pemulihan \emph{HP}, \emph{sanity}, dan pengambilan \emph{loot} tanpa pertempuran &
+    Lapisan Tengah \\
+    \hline
+    \textbf{\emph{SHOP}} &
+    Ruangan interaksi non-tempur untuk pembelian atau penukaran \emph{resource} &
+    Lapisan Tengah \\
+    \hline
+    \textbf{\emph{BOSS}} &
+    Ruangan terminal berisi pertempuran akhir sesi &
+    Lapisan Akhir \\
+    \hline
+  \end{tabularx}
+  \caption{Tipe Ruangan dalam Sistem Generasi Dungeon}
+  \label{tab:tipe-ruangan}
+\end{table}
+
+\textbf{BATTLE} \emph{room} menempatkan dua hingga lima musuh dengan komposisi acak antara jenis Sunhead dan Moonhead; duplikasi jenis diperbolehkan. Pertempuran dimulai melalui interaksi langsung dengan musuh atau area \emph{encounter,} dan begitu seluruh musuh dikalahkan, pintu ruangan terbuka dan pemain dapat mengambil \emph{loot} atau membuka \emph{chest} yang tersedia. Dalam graf dungeon, tipe ini wajib menempati lapisan pertama sebagai \emph{entry} \emph{room} sekaligus mendominasi lapisan-lapisan tengah.
+
+\textbf{SAFE} \emph{room} menyediakan dua fasilitas: \emph{Recovery Object} yang memulihkan 30\% HP maksimal dan 25\% SP seluruh karakter aktif (hanya dapat digunakan satu kali per kunjungan), serta \emph{treasure} yang menghasilkan dua hingga tiga item acak. Kehadiran tipe ini dalam sistem generasi menyisipkan jeda pemulihan di antara lapisan pertempuran sehingga tekanan kesulitan tidak menanjak tanpa henti.
+
+\textbf{SHOP} \emph{room} menempatkan satu NPC \emph{merchant} dengan sembilan meja \emph{display}. Jumlah meja yang terisi dipilih secara acak antara lima sampai sembilan; setiap meja menampilkan satu unit item dan duplikasi antar unit diperbolehkan. Setelah satu item dibeli, meja tersebut langsung ditandai \emph{sold out} dan tidak dapat diinteraksi kembali pada sesi yang sama.
+
+\textbf{BOSS} \emph{room} adalah simpul terminal dungeon: satu per sesi, selalu berada di lapisan akhir, dan tidak memiliki \emph{outgoing edge} dalam representasi DAG. Strukturnya serupa BATTLE \emph{room}, yakni pintu terkunci saat pertempuran berlangsung dan terbuka setelah \emph{boss} dikalahkan. Perbedaannya terletak pada lawan yang dihadapi (\emph{Fallen Seraphim}), kualitas \emph{loot} yang lebih tinggi dari BATTLE \emph{room} biasa, dan portal keluar dungeon yang muncul sebagai penanda akhir sesi.
+
+Berdasarkan konteks game dan tipe ruangan di atas, sistem generasi dungeon harus memenuhi kebutuhan fungsional berikut:
+
+\begin{enumerate}
+  \item Sistem membangun dungeon graph layered DAG berdasarkan parameter konfigurasi
+  \item Sistem mengenali dan menetapkan empat tipe ruangan: BATTLE, SAFE, SHOP, dan \emph{BOSS}
+  \item Ruangan pertama setelah lobby wajib bertipe BATTLE
+  \item Setiap dungeon memiliki tepat satu simpul \emph{BOSS} sebagai terminal akhir
+  \item Sistem memvalidasi konektivitas secara otomatis untuk memastikan seluruh ruangan terjangkau dari titik masuk
+  \item Sistem menghitung empat metrik struktural  (FP, JP, RPJ, dan DTR) setelah setiap sesi generasi
+  \item Sistem mendukung \emph{seeded generation} untuk mereproduksi dungeon yang sama dari \emph{seed} identik
+\end{enumerate}
+
+\subsection{Perancangan Arsitektur Sistem PCG}
+
+Sistem PCG dirancang dalam arsitektur berlapis yang terdiri dari enam kelas utama, dikelompokkan ke dalam empat lapisan: konfigurasi, generasi, representasi, dan eksekusi. Pemisahan ini memastikan setiap kelas memiliki satu tanggung jawab yang jelas parameter sistem tidak bercampur dengan logika generasi, dan struktur data hasil generasi terpisah dari mekanisme pemuatan ruangan ke dalam \emph{scene tree}. Tabel~\ref{tab:kelas-pcg} merangkum kelas-kelas tersebut beserta lapisan dan perannya dalam sistem.
+
+\begin{table}[H]
+  \centering
+  \small\singlespacing
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Ringkasan Kelas pada Sistem PCG}
+  \label{tab:kelas-pcg}
+  \begin{tabularx}{\linewidth}{|Z{1.00}|Z{.79}|Z{.87}|Z{1.34}|}
+    \hline
+    \rowcolor[HTML]{FFC000}
+    \textbf{Kelas} &
+    \textbf{\emph{Extend}}\textbf{s} &
+    Lapisan &
+    Tanggung Jawab \\
+    \hline
+    \textbf{\emph{DungeonConfig}} &
+    \emph{Resource} &
+    Konfigurasi &
+    Menyimpan seluruh parameter sesi \emph{dungeon} \\
+    \hline
+    \textbf{\emph{RoomData}} &
+    \emph{Resource} &
+    Konfigurasi &
+    Menyimpan \emph{metadata} satu varian ruangan \\
+    \hline
+    \textbf{\emph{RoomPool}} &
+    \emph{RefCounted} &
+    Generasi &
+    Mengelola \emph{pool} \textbf{\emph{RoomData}} dan pemilihan berbobot \\
+    \hline
+    \textbf{\emph{DungeonGraph}} &
+    \emph{RefCounted} &
+    Representasi &
+    Menyimpan struktur graf \emph{dungeon} hasil generasi \\
+    \hline
+    \textbf{\emph{DungeonGenerator}} &
+    \emph{RefCounted} &
+    Generasi &
+    Menjalankan algoritma pembangunan \emph{layered} DAG \\
+    \hline
+    \textbf{\emph{DungeonRunner}} &
+    \emph{Node} &
+    Eksekusi &
+    Mengorkestrasikan generasi dan pemuatan \emph{scene} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\textbf{\emph{DungeonConfig}} dirancang sebagai kelas berbasis Resource yang menyimpan seluruh parameter konfigurasi satu sesi dungeon. Dengan basis Resource, konfigurasi dapat disimpan sebagai \emph{file .tres} dan \emph{di-assign} melalui Godot \emph{Inspector} tanpa perubahan kode desainer cukup mengganti \emph{file} konfigurasi untuk mengubah perilaku generasi.
+
+\textbf{\emph{RoomData}} adalah kelas Resource yang menyimpan \emph{metadata} satu varian ruangan, mencakup tipe ruangan, referensi ke \emph{file scene}, batas koneksi keluar, dan bobot pemilihan. \emph{Scene} ruangan tidak dimuat saat konfigurasi dibaca, melainkan secara \emph{lazy} hanya saat ruangan akan ditampilkan, untuk menjaga efisiensi memori.
+
+\textbf{\emph{RoomPool}} dirancang sebagai kelas \emph{RefCounted} yang mengelola kumpulan \textbf{\emph{RoomData}} dan menyediakan pemilihan varian ruangan berbobot berdasarkan tipe yang dibutuhkan. Kelas ini hanya aktif selama proses generasi dan dibuang otomatis setelahnya.
+
+\textbf{\emph{DungeonGraph}} adalah kelas \emph{RefCounted} yang merepresentasikan struktur dungeon sebagai \emph{layered} DAG. Kelas ini menyimpan seluruh simpul ruangan beserta koneksi antar ruangan, dan menyediakan mekanisme validasi konektivitas untuk memastikan seluruh ruangan terjangkau dari titik masuk.
+
+\textbf{\emph{DungeonGenerator}} dirancang sebagai kelas \emph{RefCounted} yang bertanggung jawab membangun \textbf{\emph{DungeonGraph}} sesuai konfigurasi yang diberikan. Proses generasi dirancang menghasilkan \emph{topologi} yang bervariasi antar sesi sambil tetap menjamin validitas struktural graf sebelum dikembalikan ke sistem.
+
+\textbf{\emph{DungeonRunner}} adalah satu-satunya kelas yang meng-\emph{extend Node}, karena ia harus hadir dalam \emph{scene tree} sepanjang sesi dungeon. Kelas ini berperan sebagai \emph{orkestrator} menjalankan generasi, memuat \emph{scene} ruangan secara \emph{lazy}, dan mengekspos antarmuka perpindahan antar ruangan ke sistem luar.
+
+\subsection{Pengembangan Komponen dalam GDScript}
+
+Seluruh komponen sistem PCG dirancang untuk diimplementasikan menggunakan \emph{GDScript} di \emph{Godot Engine} 4 Pemilihan \emph{GDScript} didasarkan pada integrasinya yang erat dengan ekosistem Godot: kelas yang meng-\emph{extend} \emph{Resource} dapat langsung diserialisasi sebagai file .\emph{tres} dan dikonfigurasi melalui \emph{Godot Inspector} tanpa kode tambahan, sehingga varian ruangan baru dapat ditambahkan tanpa menyentuh logika \emph{generator} \citep{Resource}. Kelas yang meng-\emph{extend} \emph{RefCounted} mendapat manajemen memori otomatis berbasis \emph{reference counting} yang sesuai untuk objek sementara seperti \textbf{\emph{DungeonGenerator}} dan \textbf{\emph{RoomPool}} yang hanya hidup selama proses generasi berlangsung \citep{RefCounted}.
+
+Sistem generasi dungeon direncanakan menggunakan satu instansi \emph{RandomNumberGenerator} yang dikelola oleh \textbf{\emph{DungeonGenerator}}. Nilai \emph{seed} dikendalikan melalui parameter dungeon\_seed pada DungeonConfig, di mana nilai 0 menghasilkan struktur dungeon yang berbeda pada setiap proses generasi, sedangkan nilai selain 0 menghasilkan struktur yang konsisten sehingga dapat direproduksi untuk kebutuhan pengujian. Pemilihan ruangan lapisan tengah menggunakan metode \emph{weighted selection}, yaitu berdasarkan nilai \emph{weight} pada setiap \textbf{\emph{RoomData}} sehingga peluang terpilihnya ruangan bersifat proporsional terhadap bobot yang dimiliki. Adapun ruangan bertipe ENTRY dan BOSS dipilih secara langsung berdasarkan tipenya dan ditempatkan pada lapisan awal serta lapisan akhir dungeon.
+
+Koneksi antar lapisan direncanakan dibangun melalui prosedur \_wire\_layers() yang terdiri atas tiga tahap, yaitu menjamin setiap ruangan memiliki minimal satu koneksi masuk, memastikan setiap ruangan pada lapisan sebelumnya memiliki minimal satu koneksi keluar, serta menambahkan koneksi tambahan secara probabilistik untuk menciptakan variasi jalur. Setelah seluruh koneksi terbentuk, struktur dungeon divalidasi agar seluruh ruangan tetap saling terhubung tanpa menghasilkan ruangan yang terisolasi.
+
+\begin{figure}[H]
+  \centering
+  \begin{adjustwidth*}{-3.1cm}{-3.1cm}
+\centering
+\includegraphics[width=\linewidth]{assets/gambar/alur-generasi.png}
+\end{adjustwidth*}
+  \caption{Flowchart Generasi Dungeon}
+  \label{fig:alur-generasi}
+\end{figure}
+
+Gambar~\ref{fig:alur-generasi} menunjukkan alur konseptual proses generasi dungeon secara keseluruhan, mulai dari inisialisasi konfigurasi hingga graf dungeon siap digunakan.
+
+\begin{table}[H]
+  \caption{Pseudocode untuk Pemilihan Ruangan Berbobot}
+  \label{tab:pilih-ruangan}
+  \singlespacing
+  \begin{Verbatim}[frame=single,fontsize=\footnotesize,breaklines=true,mathescape=true]
+FUNGSI pilihRuanganBerbobot(pool)
+  MASUKAN  : pool — daftar ruangan beserta bobotnya
+  KELUARAN : satu ruangan yang dipilih secara berbobot, atau null jika pool kosong
+
+  JIKA pool kosong MAKA
+      KEMBALIKAN null
+  SELESAI JIKA
+
+  totalBobot ← 0
+  UNTUK setiap ruangan dalam pool
+      totalBobot ← totalBobot + ruangan.bobot
+  SELESAI UNTUK
+
+  nilaiAcak ← bilanganAcak(0, totalBobot)
+  bobotKumulatif ← 0
+
+
+  UNTUK setiap ruangan dalam pool
+      bobotKumulatif ← bobotKumulatif + ruangan.bobot
+
+      JIKA nilaiAcak $\leq$ bobotKumulatif MAKA
+          KEMBALIKAN ruangan
+      SELESAI JIKA
+  SELESAI UNTUK
+
+  // Fallback jika terjadi kesalahan presisi numerik
+  KEMBALIKAN ruangan terakhir dalam pool
+SELESAI FUNGSI
+  \end{Verbatim}
+\end{table}
+
+Setelah seluruh lapisan terbentuk dan koneksi antar lapisan terpasang, sistem direncanakan menjalankan validasi konektivitas menggunakan iterative DFS dengan \emph{stack} eksplisit. Penelusuran dimulai dari ruangan awal; jika jumlah ruangan yang dikunjungi sama dengan total ruangan dalam graf, dungeon dinyatakan valid jika tidak, sistem mencatat peringatan dan hasil generasi tetap dikembalikan.
+
+\begin{table}[H]
+  \caption{Pseudocode Validasi Konektivitas Penuh}
+  \label{tab:validasi-konektivitas}
+  \singlespacing
+  \begin{Verbatim}[frame=single,fontsize=\footnotesize,breaklines=true]
+FUNGSI validasiKonektivitas(ruanganAwal, semuaRuangan)
+  MASUKAN : ruanganAwal — simpul awal graf
+            semuaRuangan — seluruh simpul graf
+  KELUARAN: true jika seluruh simpul terjangkau,
+            false jika tidak
+
+  JIKA ruanganAwal = null ATAU semuaRuangan kosong MAKA
+      KEMBALIKAN false
+  SELESAI JIKA
+
+  dikunjungi ← himpunan kosong
+  tumpukan ← [ruanganAwal]
+
+  SELAMA tumpukan tidak kosong
+      ruangan ← keluarkan elemen teratas dari tumpukan
+
+      JIKA ruangan sudah ada di dikunjungi MAKA
+          LANJUTKAN
+      SELESAI JIKA
+
+      tambahkan ruangan ke dikunjungi
+
+      UNTUK setiap tetangga dari ruangan
+          JIKA tetangga belum dikunjungi MAKA
+              masukkan tetangga ke tumpukan
+          SELESAI JIKA
+      SELESAI UNTUK
+  SELESAI SELAMA
+
+  KEMBALIKAN jumlah(dikunjungi) = jumlah(semuaRuangan)
+SELESAI FUNGSI
+  \end{Verbatim}
+\end{table}
+
+\subsection{Implementasi Sistem dalam Godot Engine 4.x}
+
+Sistem PCG diintegrasikan ke dalam proyek game melalui \textbf{\emph{DungeonRunner}} yang ditempatkan sebagai root \emph{node} pada \emph{scene} \emph{dungeon} \citep{Node}. Sebuah asset \textbf{\emph{DungeonConfig}} berformat .\emph{tres} di-\emph{assign} ke \textbf{\emph{DungeonRunner}} melalui \emph{Godot} \emph{Inspector,}, berisi seluruh parameter yang diperlukan untuk satu sesi \emph{dungeon}. Saat \emph{scene} \emph{dungeon} diaktifkan, proses generasi \textbf{\emph{DungeonGraph}} dijalankan sebelum ruangan pertama ditampilkan sehingga tidak ada jeda yang dirasakan pemain.
+
+Perpindahan antar ruangan dirancang tanpa pergantian \emph{scene} utama. Saat pemain memasuki \emph{Door}, go\_to\_\emph{room}() menjadi titik masuk perpindahan yang memuat \emph{scene} ruangan berikutnya secara \emph{lazy} dari \emph{scene}\_\emph{path}, menghapus ruangan sebelumnya, dan menginstansiasi ruangan baru. Seluruh proses penghubungan \emph{Door} ke graf dan penempatan pemain dijalankan sebagai bagian dari alur pemuatan ruangan tersebut.
+
+\subsection{Evaluasi Sistem menggunakan Expressive Range Analysis}
+
+Berdasarkan teori \emph{expressive range analysis} yang diuraikan pada Subbab~\ref{sec:expressive-range}, evaluasi variasi \emph{topologi} pada penelitian ini dilakukan dengan menjalankan \textbf{\emph{DungeonGenerator}} sebanyak N iterasi menggunakan \emph{seed} acak yang berbeda pada setiap iterasi. Keempat metrik struktural [ \textbf{FP, JP, RPJ, dan DTR} ] diekstrak secara otomatis dari \textbf{\emph{DungeonGraph}} yang dihasilkan setiap iterasi tanpa memerlukan simulasi \emph{gameplay} atau keterlibatan pemain.

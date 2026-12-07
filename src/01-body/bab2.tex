@@ -1,0 +1,257 @@
+\chapter{KAJIAN PUSTAKA}
+
+Permasalahan utama dalam penelitian ini adalah pembentukan variasi struktur \emph{dungeon} secara prosedural dengan tetap mempertimbangkan batasan desain, validitas struktural, dan keterjangkauan ruangan. Selain itu, diperlukan pengujian konsistensi hasil generasi serta evaluasi kuantitatif untuk mengetahui karakteristik keluaran sistem. Bab ini membahas deskripsi permasalahan secara lebih mendalam, teori penunjang yang menjadi landasan pengembangan sistem, serta penelitian terkait yang digunakan sebagai dasar untuk menentukan pendekatan dan posisi penelitian.
+
+\section{DESKRIPSI PERMASALAHAN}
+
+Pembentukan \emph{dungeon} menggunakan pendekatan \emph{room-based generation} melibatkan dua aspek utama, yaitu struktur hubungan antar ruangan dan representasi geometris ruangan. Representasi graf dapat digunakan untuk mendefinisikan hubungan antar ruangan secara terpisah dari bentuk dan penempatan geometrisnya \citep{sfikasGeneralPurposeExpressiveAlgorithm2022}. Dalam penelitian ini, permasalahan difokuskan pada pembentukan struktur dungeon yang mencakup susunan ruangan, hubungan antar ruangan, serta alternatif jalur yang terbentuk dari hubungan tersebut.
+
+Salah satu tantangan dalam \emph{procedural dungeon generation} adalah menyediakan mekanisme pengendalian terhadap hasil generasi agar karakteristik dungeon sesuai dengan kebutuhan desain level \citep{lindenProceduralGenerationDungeons2014}. Dalam pembentukan struktur dungeon berbasis ruangan, setiap ruangan dapat memiliki karakteristik dan batasan koneksi yang berbeda. Pada struktur dungeon berlapis, pembentukan koneksi perlu mempertimbangkan jumlah ruangan pada setiap lapisan serta kapasitas koneksi yang tersedia. Apabila kapasitas koneksi pada suatu lapisan tidak mencukupi jumlah ruangan pada lapisan berikutnya, terdapat kemungkinan sebagian ruangan tidak memperoleh koneksi masuk. Kondisi tersebut menunjukkan bahwa pemilihan ruangan dan pembentukan koneksi perlu mempertimbangkan batasan struktural secara bersamaan.
+
+Selain kesesuaian terhadap batasan desain, struktur dungeon yang dihasilkan perlu memenuhi kriteria keterjangkauan. Pada representasi graf berarah, keterjangkauan ruangan ditentukan berdasarkan keberadaan jalur dari simpul awal menuju simpul yang dituju dengan mengikuti arah koneksi. Suatu struktur dungeon dinyatakan memenuhi kriteria keterjangkauan apabila seluruh simpul dapat dicapai dari simpul awal. Namun, keterjangkauan secara struktural tidak secara langsung menunjukkan bahwa seluruh ruangan dapat diakses dalam kondisi permainan yang sebenarnya karena aksesibilitas juga dapat dipengaruhi oleh geometri ruangan, mekanisme pintu, dan aturan permainan. Oleh karena itu, validasi dalam penelitian ini difokuskan pada struktur graf yang dihasilkan.
+
+Aspek lain yang perlu diperhatikan adalah konsistensi hasil generasi. Penggunaan mekanisme pengacakan memungkinkan sistem menghasilkan konfigurasi dungeon yang berbeda. Meskipun demikian, hasil generasi perlu dapat direproduksi ketika menggunakan \emph{seed}, konfigurasi, dan kondisi generasi yang sama. Reproduksibilitas diperlukan agar suatu keluaran dapat diperiksa kembali serta mendukung pelaksanaan pengujian sistem secara konsisten. Perbedaan \emph{seed} tidak selalu menghasilkan struktur yang berbeda karena beberapa kombinasi masukan dapat menghasilkan keluaran yang identik.
+
+Permasalahan selanjutnya berkaitan dengan pengukuran variasi hasil generasi. Perbedaan struktur antar dungeon belum cukup untuk menjelaskan karakteristik keragaman keluaran generator. Analisis terhadap distribusi konten berdasarkan metrik tertentu dapat digunakan untuk mengidentifikasi kecenderungan hasil generasi dan karakteristik konten yang dihasilkan oleh suatu generator \citep{smithAnalyzingExpressiveRange2010}. Interpretasi terhadap variasi keluaran tersebut bergantung pada kesesuaian metrik yang digunakan dengan karakteristik konten yang dianalisis \citep{bazzazLevelGenerationConstrained2025}. Oleh karena itu, evaluasi generator dungeon memerlukan metrik yang relevan terhadap karakteristik struktur graf dan komposisi ruangan yang dihasilkan.
+
+Berdasarkan permasalahan tersebut, penelitian ini memerlukan pendekatan generasi yang mampu mengendalikan pembentukan struktur dan koneksi antar ruangan berdasarkan batasan desain, disertai mekanisme validasi keterjangkauan serta reproduksibilitas hasil generasi. Evaluasi terhadap sistem dilakukan melalui pengujian teknis dan analisis kuantitatif untuk mengetahui validitas, konsistensi, serta karakteristik variasi struktur dungeon yang dihasilkan.
+
+\section{TEORI PENUNJANG}
+
+Subbab ini menguraikan teori dan konsep yang menjadi landasan dalam perancangan, pengembangan, serta evaluasi sistem pada penelitian ini. Teori yang dibahas mencakup konsep generasi konten secara prosedural, pembentukan dungeon berbasis ruangan, representasi dan penelusuran graf, metode evaluasi hasil generasi, serta teknologi pendukung yang relevan dengan penelitian.
+
+\subsection{Procedural Content Generation (PCG)}
+
+\emph{Procedural Content Generation (PCG)} merupakan proses pembentukan konten game secara otomatis menggunakan algoritma. Pendekatan ini telah digunakan dalam pengembangan game sejak dekade 1980-an, terutama pada game bergenre \emph{roguelike} seperti \emph{Rogue (1980).} Penggunaan PCG memungkinkan pembentukan variasi konten secara otomatis serta berpotensi mengurangi kebutuhan pekerjaan manual dalam pengembangan \emph{game} \citep{malekiProceduralContentGeneration2024}\emph{.} Konten yang dapat dihasilkan melalui PCG mencakup berbagai aspek permainan, seperti lingkungan, peta, level, aset visual, mekanisme permainan, dan audio. Pendekatan algoritmis yang digunakan dalam PCG dapat berbeda sesuai dengan jenis konten dan karakteristik keluaran yang ingin dihasilkan \citep{malekiProceduralContentGeneration2024}\emph{.}
+
+Berdasarkan waktu pelaksanaannya, PCG dapat dibedakan menjadi \emph{online generation} dan \emph{offline generation}. \emph{Online generation} merupakan proses pembentukan konten yang dilakukan ketika game sedang berjalan, sedangkan \emph{offline generation} merupakan proses pembentukan konten yang dilakukan sebelum permainan dijalankan. Perbedaan tersebut berkaitan dengan waktu pelaksanaan proses generasi dan kebutuhan penggunaan konten dalam permainan \citep{shakerProceduralContentGeneration2016}. Dari sisi pendekatan algoritmis, PCG mencakup berbagai metode, antara lain metode konstruktif (\emph{constructive methods}), metode berbasis pencarian (\emph{search-based methods}), metode berbasis penyelesaian batasan (\emph{solver-based methods}), serta metode berbasis pembelajaran mesin (\emph{machine learning-based methods}). Pendekatan-pendekatan tersebut memiliki karakteristik yang berbeda dalam proses pembentukan konten dan dapat dikombinasikan sesuai dengan kebutuhan generasi \citep{malekiProceduralContentGeneration2024}, \citep{shakerProceduralContentGeneration2016}
+
+Metode konstruktif membentuk konten secara langsung melalui serangkaian aturan atau prosedur algoritmis. Berbeda dengan pendekatan berbasis pencarian yang mengevaluasi sejumlah kandidat keluaran, metode konstruktif menghasilkan satu keluaran dalam setiap proses generasi tanpa melakukan pencarian berulang terhadap kandidat konten. Metode konstruktif dapat diterapkan dalam pembentukan dungeon dan level menggunakan berbagai teknik, seperti \emph{Binary Space Partitioning}, \emph{Cellular Automata}, dan metode berbasis agen \citep{shakerProceduralContentGeneration2016}.
+
+\subsubsection{\textbf{Pseudorandom Number Generator (PRNG)}}
+
+\emph{Pseudorandom Number Generator} (PRNG) merupakan algoritma deterministik yang menghasilkan urutan bilangan dengan karakteristik yang menyerupai bilangan acak. PRNG memiliki keadaan internal (\emph{internal state}) yang berubah melalui fungsi transisi tertentu untuk menghasilkan urutan bilangan pseudoacak. Keadaan awal generator ditentukan melalui suatu nilai yang disebut \emph{seed} \citep{lecuyerRandomNumberGeneration1998}.
+
+Penggunaan \emph{seed} yang sama pada algoritma PRNG dengan kondisi awal yang sama akan menghasilkan urutan bilangan pseudoacak yang identik. Sebaliknya, penggunaan \emph{seed} yang berbeda memungkinkan pembentukan urutan bilangan pseudoacak yang berbeda. Sifat deterministik tersebut memungkinkan proses pengacakan direproduksi dengan menginisialisasi kembali keadaan generator \citep{lecuyerRandomNumberGeneration1998}. Dalam konteks \emph{Procedural Content Generation}, karakteristik tersebut memungkinkan reproduksi konten yang dihasilkan melalui proses pengacakan selama algoritma, parameter, dan kondisi generasi lainnya tetap sama.
+
+\begin{figure}[H]
+  \centering
+  \colorbox{black!85}{\includegraphics[width=9.9cm]{assets/gambar/ilustrasi-prng.png}}
+  \caption{Ilustrasi Pseudorandom}
+  \label{fig:prng}
+\end{figure}
+
+\subsubsection{Weighted Random Selection}
+
+\emph{Weighted Random Selection} merupakan metode pemilihan elemen secara acak berdasarkan bobot relatif yang diberikan kepada setiap elemen. Berbeda dengan pemilihan acak seragam yang memberikan peluang sama kepada seluruh elemen, pemilihan berbobot memungkinkan setiap elemen memiliki probabilitas pemilihan yang berbeda. Elemen dengan bobot yang lebih besar memiliki peluang pemilihan yang lebih besar, sedangkan elemen dengan bobot nol tidak memiliki peluang untuk terpilih \citep{RandomNumberGeneration}.
+Probabilitas pemilihan suatu elemen ditentukan melalui normalisasi bobot elemen terhadap jumlah seluruh bobot yang tersedia. Apabila setiap elemen memiliki bobot nonnegatif dan jumlah seluruh bobot lebih besar dari nol, probabilitas pemilihan elemen dapat dihitung menggunakan Persamaan.
+
+\begin{equation}
+  P(i) = \frac{w_i}{\sum_{j=1}^{n} w_j}
+  \label{eq:weighted-selection}
+\end{equation}
+Berdasarkan Persamaan~\eqref{eq:weighted-selection}, probabilitas pemilihan ditentukan oleh proporsi bobot suatu elemen terhadap jumlah seluruh bobot. Sebagai contoh, apabila terdapat tiga elemen dengan bobot masing-masing 5, 3, dan 2, probabilitas pemilihan setiap elemen secara berturut-turut adalah 50\%, 30\%, dan 20\%. Dalam generasi konten secara prosedural, metode ini memungkinkan pengendalian peluang pemilihan elemen tanpa menghilangkan mekanisme pengacakan dalam proses generasi.
+
+\begin{table}[H]
+  \centering
+  \small\singlespacing
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{adjustwidth*}{-1.8cm}{-1.8cm}
+  \begin{tabularx}{\linewidth}{|Z{.70}|Z{1.01}|Z{1.14}|Z{1.15}|}
+    \hline
+    \rowcolor[HTML]{FFC000}
+    \textbf{Kategori} &
+    \textbf{Contoh Metode} &
+    \textbf{Kelebihan} &
+    \textbf{Keterbasan} \\
+    \hline
+    Search-Based &
+    Genetic Algorithm, Evolutionary Algorithm, Monte Carlo Tree Search &
+    Memungkinkan pencarian dan optimasi konten berdasarkan fungsi evaluasi atau kriteria desain tertentu. &
+    Memerlukan fungsi evaluasi dan proses pencarian terhadap kandidat keluaran. \\
+    \hline
+    Solver-Based &
+    Generative Adversarial Network (GAN), Reinforcement Learning (RL) &
+    Memungkinkan kebutuhan dan batasan konten dinyatakan secara eksplisit. &
+    Memerlukan formulasi batasan yang sesuai dan proses penyelesaian batasan. \\
+    \hline
+    \rowcolor[HTML]{DAE9F7}
+    \textbf{Constructive *} &
+    Binary Space Partitioning, Cellular Automata, agent-based generation &
+    Konten dibentuk secara langsung berdasarkan aturan algoritmis. &
+    Karakteristik keluaran bergantung pada aturan generasi yang ditentukan. \\
+    \hline
+    Machine Learning-Based &
+    GAN, VAE, Reinforcement Learning, LLM &
+    Memungkinkan pemanfaatan pola yang dipelajari dari data atau interaksi. &
+    Memerlukan data, model, atau proses pembelajaran yang sesuai dengan pendekatan yang digunakan. \\
+    \hline
+    Hybrid Methods &
+    Penggabungan metode konstruktif, pencarian, atau pembelajaran mesin &
+    Memungkinkan kombinasi karakteristik beberapa metode. &
+    Memerlukan integrasi beberapa mekanisme generasi. \\
+    \hline
+  \end{tabularx}
+  \end{adjustwidth*}
+  \caption{Perbandingan Pendekatan Algoritmis Procedural Content Generation}
+  \label{tab:pendekatan-pcg}
+\end{table}
+
+\subsection{Room-Based Dungeon Generation}
+
+\emph{Room-based dungeon generation} merupakan pendekatan pembentukan dungeon dengan menjadikan ruangan sebagai unit penyusun utama suatu level. Dungeon terdiri atas sekumpulan ruangan yang dihubungkan melalui pintu atau jalur penghubung. Hubungan antarruangan tersebut dapat direpresentasikan menggunakan struktur graf, dengan ruangan sebagai simpul (\emph{node}) dan koneksi antarruangan sebagai sisi (\emph{edge}) \citep{sfikasGeneralPurposeExpressiveAlgorithm2022}, \citep{ansharProgressiveContentGeneration2023}.
+
+Dalam pembentukan lingkungan berbasis ruangan, representasi level dapat dibedakan menjadi dua aspek, yaitu topologi dan geometri. Topologi mendeskripsikan hubungan dan konektivitas antarruangan, sedangkan geometri mendeskripsikan bentuk, ukuran, serta penempatan fisik ruangan dalam lingkungan permainan. Pemisahan kedua aspek tersebut memungkinkan struktur hubungan antarruangan direpresentasikan secara abstrak sebelum direalisasikan menjadi bentuk geometris suatu level \citep{sfikasGeneralPurposeExpressiveAlgorithm2022}. Pendekatan berbasis ruangan juga dapat memanfaatkan kumpulan templat ruangan (\emph{room templates}) sebagai komponen modular dalam pembentukan level. Templat ruangan dapat memuat karakteristik geometris, informasi semantik, dan aturan penempatan yang digunakan dalam proses penyusunan level. Penggunaan komponen modular memungkinkan suatu templat digunakan kembali dalam pembentukan konfigurasi level yang berbeda \citep{xuDatabaseDrivenFramework3D2025}.
+
+Selain karakteristik geometris, ruangan dapat dibedakan berdasarkan fungsi yang dimilikinya dalam permainan. Sebagai contoh, pada game \emph{Slay the Spire}, lokasi permainan memiliki beberapa fungsi, seperti pertempuran, perdagangan, pemberian hadiah, dan pemulihan kondisi karakter. Hubungan antarlokasi tersebut dapat direpresentasikan dalam bentuk graf yang memungkinkan identifikasi alternatif jalur dari titik awal menuju titik tujuan \citep{bazzazAnalysisUncertaintyProcedural2025}. Dengan demikian, representasi berbasis ruangan memungkinkan pembentukan struktur dungeon ditinjau berdasarkan hubungan antarruangan dan karakteristik masing-masing ruangan. Representasi graf memberikan abstraksi terhadap struktur tersebut sehingga karakteristik topologi dapat dianalisis secara terpisah dari detail geometris lingkungan permainan \citep{bazzazAnalysisUncertaintyProcedural2025}, \citep{sfikasGeneralPurposeExpressiveAlgorithm2022}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=8.1cm]{assets/gambar/spesifikasi-desain.png}
+  \caption{Spesifikasi Desain serta tiga lapisan informasi (L1, L2, L3) pada Implementasi Desain yang dapat diterapkan}
+  \label{fig:spesifikasi-desain}
+\end{figure}
+
+\subsection{Teori Graf}
+
+Graf dinyatakan sebagai pasangan \(G = (V, E)\), dengan V sebagai himpunan simpul (\emph{vertices}) dan E sebagai himpunan sisi (\emph{edges}). Pada graf berarah (\emph{directed graph} atau \emph{digraph}), sisi (u, v) menunjukkan hubungan dari simpul u menuju simpul v, sehingga \(E \subseteq V \times V\). Pada graf tak berarah (\emph{undirected graph}), sisi merupakan pasangan simpul tanpa urutan dan tidak menetapkan arah hubungan \citep{cormenIntroductionAlgorithms2009}. Derajat masuk (\emph{in-degree}) menyatakan jumlah sisi yang menuju suatu simpul, sedangkan derajat keluar (\emph{out-degree}) menyatakan jumlah sisi yang meninggalkannya \citep{robertsedgewickDirectedGraphs2020}. Untuk graf berarah tanpa sisi paralel, definisi tersebut dapat dituliskan sebagai Persamaan~\eqref{eq:derajat-simpul}.
+
+\begin{equation}
+  \begin{aligned}
+    d^{-}(v) &= \lvert\{u \in V \mid (u,v) \in E\}\rvert, \\
+    d^{+}(v) &= \lvert\{w \in V \mid (v,w) \in E\}\rvert.
+  \end{aligned}
+  \label{eq:derajat-simpul}
+\end{equation}
+
+Pada Persamaan~\eqref{eq:derajat-simpul}, \(d^{-}(v)\) dan \(d^{+}(v)\) masing-masing merupakan derajat masuk dan derajat keluar simpul v, sedangkan \(\lvert\cdot\rvert\) menyatakan banyaknya anggota himpunan. Dengan demikian, \(d^{+}(v) > 1\) menunjukkan adanya beberapa pilihan penerus langsung, sementara \(d^{-}(v) > 1\) menunjukkan adanya beberapa pendahulu langsung.
+
+Jalur sederhana berarah dapat dinyatakan sebagai urutan \(p = (v_0, v_1, \ldots, v_k)\), dengan simpul-simpul yang berbeda dan \((v_{i-1}, v_i) \in E\) untuk setiap i = 1, …, k. Panjang jalur tersebut adalah k sisi, sedangkan jumlah simpul yang dilaluinya adalah k + 1 \citep{cormenIntroductionAlgorithms2009}. Simpul v disebut terjangkau dari simpul u apabila terdapat jalur berarah dari u menuju v. Keterjangkauan tersebut harus mengikuti arah sisi. Graf berarah disebut terhubung kuat (\emph{strongly connected}) apabila setiap pasangan simpul dapat saling menjangkau. Oleh karena itu, keterjangkauan seluruh simpul dari satu simpul awal s berbeda dengan keterhubungan kuat karena tidak mensyaratkan adanya jalur kembali menuju s atau jalur antarseluruh pasangan simpul \citep{robertsedgewickDirectedGraphs2020}.
+
+\emph{Directed Acyclic Graph} (DAG) merupakan graf berarah yang tidak memiliki siklus berarah. DAG mempunyai urutan topologis (\emph{topological ordering}), yaitu urutan linear simpul yang menempatkan u sebelum v untuk setiap sisi \((u,v) \in E\) \citep{robertsedgewickDirectedGraphs2020}. Sifat tidak bersiklus tidak dengan sendirinya menjamin bahwa seluruh simpul terjangkau dari satu simpul awal tertentu. Sebagai contoh, dua simpul tanpa sisi penghubung membentuk graf tanpa siklus, tetapi tidak saling terjangkau. Selain itu, DAG dengan lebih dari satu simpul tidak dapat terhubung kuat karena jalur dua arah antara simpul yang berbeda akan mengandung siklus berarah.
+
+Gambar 2.3 memperlihatkan contoh DAG dengan beberapa percabangan dan penggabungan jalur. Arah setiap sisi menentukan hubungan penelusuran antarsimpul, sedangkan tidak adanya siklus berarah membedakannya dari graf berarah umum. Dalam pelapisan DAG, simpul dikelompokkan ke dalam lapisan dengan sisi yang mengarah dari lapisan berindeks lebih rendah menuju lapisan berindeks lebih tinggi (Schulze dkk., 2014). Misalkan \(L_0, L_1, \ldots, L_h\) merupakan lapisan yang saling lepas dan mencakup seluruh simpul, serta \(\ell(v)\) menyatakan indeks lapisan simpul v. Ketentuan arah sisi dapat dituliskan sebagai Persamaan (2.3).
+
+Persamaan (2.3) mengizinkan sisi menghubungkan lapisan yang tidak berurutan. Pelapisan disebut \emph{proper layering} apabila setiap sisi hanya menghubungkan dua lapisan berurutan (Schulze dkk., 2014). Kondisi yang lebih khusus tersebut dinyatakan dalam Persamaan (2.4).
+
+Berdasarkan Persamaan (2.4), setiap sisi menaikkan indeks lapisan tepat satu. Oleh karena itu, setiap jalur yang ada dari simpul pada lapisan \(L_i\) menuju simpul pada lapisan \(L_j\) mempunyai panjang \(j-i\) sisi. Kesimpulan ini mengikuti penjumlahan kenaikan indeks sepanjang jalur. Jumlah alternatif jalur tetap dapat berbeda meskipun panjangnya sama. Dengan demikian, jumlah jalur, panjang jalur, dan keterjangkauan merupakan karakteristik yang perlu dibedakan ketika menganalisis struktur graf.
+
+\subsection{Flood Fill Algorithm berbasis DFS}
+
+\emph{Flood fill} adalah algoritma penelusuran yang menjangkau seluruh simpul yang dapat dicapai dari simpul awal, dan umum digunakan untuk validasi keterhubungan pada sistem PCG \citep{cormenIntroductionAlgorithms2009}. Pada penelitian ini, \emph{flood fill} diimplementasikan menggunakan \emph{Depth-First Search} (DFS) algoritma yang mengeksplorasi satu cabang sedalam mungkin sebelum \emph{backtrack} ke cabang berikutnya.
+
+Mekanisme validasinya sederhana: setelah \emph{dungeon graph} selesai dibangun, DFS dijalankan dari \emph{start room}. Jika jumlah simpul yang berhasil dikunjungi sama dengan total simpul dalam graf, \emph{dungeon} dinyatakan \emph{fully connected} dan valid. Jika ada simpul yang tidak terjangkau, generasi diulang hingga \emph{dungeon} yang valid berhasil dihasilkan \citep{cormenIntroductionAlgorithms2009}.
+
+\subsection{Expressive Range Analysis}\label{sec:expressive-range}
+
+\emph{Expressive Range Analysis} merupakan pendekatan evaluasi yang digunakan untuk mengamati variasi keluaran yang dapat dihasilkan oleh suatu sistem \emph{procedural content generation}. Pendekatan ini mengevaluasi sekumpulan konten berdasarkan metrik kuantitatif tertentu yang dapat dihitung dari setiap hasil generasi. Nilai metrik tersebut kemudian digunakan untuk memetakan keluaran generator ke dalam suatu ruang metrik sehingga pola distribusi dan cakupan hasil generasi dapat diamati secara visual maupun kuantitatif \citep{hidayatAPPLICATIONPROCEDURALCONTENT2024}. Bazzaz dan Cooper menjelaskan bahwa \emph{expressive range} merepresentasikan ruang kemungkinan konten yang dapat dihasilkan oleh generator berdasarkan metrik yang dipilih.
+
+Pemilihan metrik merupakan bagian penting dalam penerapan \emph{Expressive Range Analysis} karena karakteristik yang terlihat pada ruang evaluasi bergantung pada dimensi yang digunakan. Metrik perlu dipilih berdasarkan karakteristik konten yang ingin dianalisis dan tujuan evaluasi dari sistem generatif. Bazzaz dan Cooper menekankan bahwa pemilihan metrik yang relevan terhadap karakteristik konten yang diharapkan dapat menghasilkan evaluasi sistem PCG yang lebih informatif.
+
+Hasil dari beberapa proses generasi dapat dipetakan berdasarkan nilai metrik tersebut untuk menunjukkan bagian ruang kemungkinan yang sering maupun jarang dihasilkan oleh generator. Dengan demikian, \emph{Expressive Range Analysis} tidak hanya digunakan untuk melihat perbedaan antarhasil generasi secara individual, tetapi juga untuk mengamati kecenderungan distribusi keluaran suatu generator dalam ruang karakteristik yang telah ditentukan \citep{hidayatAPPLICATIONPROCEDURALCONTENT2024}.
+
+\subsection{Roguelite Genre}
+
+Roguelite merupakan \emph{Roguelite} adalah subgenre yang berkembang dari \emph{roguelike}, genre yang berasal dari game \emph{Rogue} (1980) karya Michael Toy dan Glenn Wichman. Pada 2008, International Roguelike Development Conference merumuskan Berlin Interpretation sebagai definisi formal \emph{roguelike}, mencakup tujuh kriteria utama: lingkungan yang di-\emph{generate} secara acak, \emph{permadeath}, berbasis giliran, \emph{non-modal}, kompleksitas sistem, mekanik \emph{hack and slash}, serta eksplorasi dan penemuan \citep{chenCyberDisciplineHow2023}.
+
+\emph{Roguelite} merupakan turunan modern \emph{roguelike} yang menerapkan kriteria Berlin Interpretation secara lebih fleksibel \citep{chenCyberDisciplineHow2023}. Dua karakteristik intinya adalah \emph{permadeath}, di mana kematian menghilangkan seluruh progres sesi, dan lingkungan yang di-\emph{generate} prosedural sehingga pemain tidak dapat menghafalkan tata letak level \citep{chenCyberDisciplineHow2023}. Kombinasi keduanya menjadikan \emph{replayability} sebagai nilai inti genre ini. Studi terhadap game \emph{roguelite} seperti \emph{Slay the Spire} menunjukkan bahwa struktur peta prosedural secara langsung memengaruhi pengalaman kognitif pemain, termasuk sejauh mana pemain dapat memprediksi konten yang akan ditemui \citep{bazzazAnalysisUncertaintyProcedural2025}.
+
+\subsection{Godot Engine dan GDScript}
+
+Beberapa \emph{Godot Engine} menyediakan tiga kelas dasar yang menjadi landasan arsitektur sistem PCG pada penelitian ini. Resource adalah unit \emph{data} yang dapat diserialisasi ke berkas .tres dan dikonfigurasi melalui \emph{Godot Inspector} tanpa kode tambahan, sehingga parameter sistem dapat diubah desainer tanpa menyentuh skrip \citep{Resource}. \emph{RefCounted} adalah basis objek dengan manajemen memori otomatis berbasis \emph{reference counting} objek dibuang otomatis begitu tidak ada referensi yang menunjuknya, cocok untuk objek sementara yang hanya perlu hidup selama satu proses berlangsung \citep{RefCounted}. \emph{Node} adalah unit dasar \emph{scene tree} Godot, yaitu struktur hierarkis yang merepresentasikan seluruh objek aktif saat \emph{runtime}  hanya objek yang perlu hadir secara aktif dalam \emph{scene tree} yang perlu meng-\emph{extend} kelas ini \citep{Node}.
+
+Untuk pemuatan \emph{resource}, Godot membedakan antara preload() yang memuat \emph{resource} saat kompilasi skrip, dan load() yang memuat \emph{resource} secara dinamis saat \emph{runtime} \citep{Resource}. Mekanisme load() memungkinkan pemuatan \emph{lazy} \emph{resource} hanya dimuat ke memori saat akan digunakan, bukan sekaligus di awal. Dari sisi bahasa skrip, \emph{GDScript} adalah bahasa dinamis bersintaks mirip \emph{Python} yang dikembangkan khusus untuk \emph{Godot}, sehingga akses terhadap \emph{node}, sinyal, dan \emph{resource} dapat dilakukan langsung tanpa \emph{overhead} konfigurasi tambahan \citep{GDScript}.
+
+\subsection{Model Pengembangan ADDIE}
+
+ADDIE merupakan model pengembangan yang terdiri atas lima tahapan, yaitu \emph{Analysis, Design, Development, Implementation}, dan \emph{Evaluation}. Model ini menyediakan kerangka kerja sistematis untuk menganalisis kebutuhan, merancang solusi, mengembangkan produk, menerapkan hasil pengembangan, serta melakukan evaluasi terhadap produk yang dihasilkan. Spatioti dkk. \citep{spatiotiComparativeStudyADDIE2022} menjelaskan bahwa ADDIE merupakan salah satu model instructional design yang digunakan untuk mengorganisasi proses pengembangan secara terstruktur.
+
+Penerapan ADDIE tidak terbatas pada pengembangan media pembelajaran, tetapi juga digunakan sebagai kerangka pengembangan game. Hidayatullah dkk. \citep{hidayatullahSystematicRPGDevelopment2024} menerapkan tahapan ADDIE dalam pengembangan game Adventure RPG menggunakan Godot Engine dan GDScript. Penelitian tersebut menunjukkan penerapan tahapan ADDIE dalam proses pengembangan game, mulai dari analisis kebutuhan hingga evaluasi produk.
+
+\section{PENELITIAN TERKAIT}
+
+Beberapa penelitian sebelumnya telah membahas generasi level prosedural dari sudut pandang yang berbeda. Uraian berikut memetakan posisi masing-masing terhadap pendekatan yang diusulkan pada penelitian ini.
+
+Harisa dan Tai \citep{bagusharisaPacingbasedProceduralDungeon2022} membangun \emph{dungeon} berbasis \emph{graph} dengan distribusi ruangan yang mengikuti kurva \emph{pacing} yang dirancang desainer. Fokusnya pada kontrol alur kesulitan, bukan variasi \emph{topologi} antar sesi dan tidak ada evaluasi metrik struktural maupun implementasi di \emph{Godot Engine}.
+
+Sfikas, Liapis, dan Yannakakis \citep{sfikasGeneralPurposeExpressiveAlgorithm2022} memisahkan aspek \emph{topologi} dan geometri level secara eksplisit dalam sistem generasi berbasis ruangan, menggunakan \emph{Design Specification} sebagai panduan sebelum penempatan geometris ditentukan. Pemisahan ini memiliki kesamaan konseptual dengan penelitian ini, meski arsitekturnya berbeda: penelitian tersebut menggunakan algoritma ekspresif generik, sedangkan penelitian ini menggunakan \emph{layered} DAG.
+
+De Seta dan Alviano \citep{setaApplicationASPProcedural} mengimplementasikan PCG berbasis \emph{Answer Set Programming} (ASP) di \emph{Godot Engine} untuk game \emph{roguelite}, dengan \emph{constraint solver} clingo yang menjamin keterjangkauan ruangan secara deklaratif. Dari seluruh penelitian yang ditinjau, ini satu-satunya yang menggunakan platform yang sama namun tidak membahas variasi \emph{topologi} antar sesi melalui metrik struktural graf.
+
+Cooper dan Bazzaz \citep{cooperLiterallyUnplayableConstraintBased2024} meneliti generasi level yang tidak dapat diselesaikan menggunakan sistem berbasis \emph{constraint}. Arahnya berlawanan dengan penelitian ini, tapi justru itu yang membuat relevansinya jelas: penelitian tersebut menunjukkan bahwa kegagalan menjamin konektivitas menghasilkan \emph{dungeon} yang rusak secara \emph{gameplay}, dan ini memperkuat posisi validasi konektivitas otomatis sebagai komponen yang tidak bisa diabaikan.
+
+Cooper dan Bazzaz \citep{cooperSturgeonMKIVConstraintBasedLevel2024} mengembangkan Sturgeon-MKIV, sistem generasi level berbasis \emph{graph} dengan \emph{graph label rewrite rules} yang menghasilkan level dan simulasi \emph{playthrough} secara bersamaan untuk menjamin keterselesaian. Perbedaan utamanya ada di cara menjamin keterselesaian: Sturgeon-MKIV menggunakan \emph{constraint solver} yang jauh lebih berat, sedangkan penelitian ini menggunakan \emph{flood fill} DFS pasca-generasi yang lebih ringan dan cocok untuk \emph{runtime} game.
+
+Bazzaz dan Cooper \citep{bazzazLevelGenerationConstrained2025} mengusulkan pembatasan ruang eksplorasi \emph{generator} menggunakan \emph{constraint} agar output terdistribusi lebih merata dalam ruang metrik. Keduanya menggunakan \emph{expressive range analysis}, bedanya penelitian tersebut memakai metrik untuk mengarahkan generasi, penelitian ini memakai metrik untuk mengevaluasi hasil.
+
+Biemer dan Cooper \citep{biemerSolutionPathHeuristics2024} menggunakan metrik berbasis jalur solusi untuk memprediksi tingkat kesulitan dan \emph{enjoyment} segmen level \emph{roguelike} secara kuantitatif. Pendekatan kuantitatifnya relevan, meski metrik yang digunakan berbasis \emph{gameplay} berbeda dengan fokus penelitian ini pada metrik struktural \emph{graph topologi}.
+
+Berdasarkan penelitian terkait yang telah dikaji, penelitian ini memiliki fokus pada tiga aspek, yaitu penggunaan arsitektur \emph{layered DAG} untuk pembentukan topologi dungeon berbasis ruangan, penerapan validasi keterjangkauan menggunakan \emph{flood fill} berbasis DFS, serta evaluasi variasi topologi melalui metrik struktural graf. Ketiga aspek tersebut diimplementasikan menggunakan Godot Engine dan GDScript untuk mengkaji karakteristik keluaran sistem generasi dungeon.
+
+% Nomor 2.3 mengikuti keterangan tabel di DOCX.
+\setcounter{table}{2}
+\begin{table}[H]
+  \centering
+  \small\singlespacing
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{adjustwidth*}{-1.8cm}{-1.8cm}
+  \begin{tabularx}{\linewidth}{|Y{.87}|Y{1.40}|Y{.75}|Y{1.06}|Y{1.07}|Y{.85}|}
+    \hline
+    \rowcolor[HTML]{FFC000}
+    \textbf{Peneliti} &
+    \textbf{Pendekatan/\allowbreak Algoritma} &
+    \textbf{Platform} &
+    \textbf{Validasi Konektivitas} &
+    \textbf{Evaluasi Kuantitatif} &
+    \textbf{Konteks} \\
+    \hline
+    Harisa \& Tai \citep{bagusharisaPacingbasedProceduralDungeon2022} &
+    \emph{Pacing-based graph generation}; ruangan disusun berdasarkan urutan \emph{pacing level} &
+    — &
+    Tidak eksplisit &
+    Ya (\emph{pacing metrics}) &
+    \emph{Dungeon roguelite} \\
+    \hline
+    Sfikas et al. \citep{sfikasGeneralPurposeExpressiveAlgorithm2022} &
+    \emph{Expressive algorithm} berbasis \emph{room} dengan \emph{constraint stochastic} &
+    — &
+    Tidak &
+    Ya (\emph{expressive range}) &
+    \emph{Room-based environment} \\
+    \hline
+    De Seta \& Alviano \citep{setaApplicationASPProcedural} &
+    \emph{Constraint-based generation (ASP/clingo);} penempatan ruangan pada grid 2D &
+    Godot Engine &
+    Ya (deklaratif via solver) &
+    Ya (skalabilitas waktu \& memori) &
+    \emph{Roguelite dungeon} \\
+    \hline
+    Bazzaz \& Cooper \citep{bazzazLevelGenerationConstrained2025} &
+    \emph{Constraint generation} dengan analisis \emph{expressive range} &
+    — &
+    Ya &
+    Ya (expressive range) &
+    \emph{Level generation} \\
+    \hline
+    Biemer \& Cooper \citep{biemerSolutionPathHeuristics2024} &
+    Solution \emph{path heuristics}; prediksi tingkat kesulitan dan \emph{enjoyment} level \emph{roguelike} &
+    — &
+    Tidak &
+    Ya (difficulty \& enjoyment) &
+    \emph{Roguelike segment} \\
+    \hline
+    \rowcolor[HTML]{DAE9F7}
+    \textbf{Penelitian ini} &
+    \textbf{\emph{Layered}} \textbf{DAG + flood fill DFS berbasis iteratif; validasi konektivitas dan metrik struktural} &
+    \textbf{\emph{Godot}} \textbf{\emph{Engine}} &
+    \textbf{Ya (flood fill DFS)} &
+    \textbf{Ya (expressive range ; FP, JP, RPJ, DTR)} &
+    \textbf{\emph{Roguelite dungeon}} \\
+    \hline
+  \end{tabularx}
+  \end{adjustwidth*}
+  \caption{Perbandingan Penelitian Terkait}
+  \label{tab:penelitian-terkait}
+\end{table}

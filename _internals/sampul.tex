@@ -1,93 +1,57 @@
-% 
-% Sampul Laporan
-% 
-% @author  Lucky Mahendra
-% @version 1.0.0
-% 
+% Sampul luar dan halaman judul memakai posisi dan tipografi yang sama.
+\definecolor{biruPENS}{HTML}{002FA7}
+\definecolor{kuningPENS}{HTML}{F2CA00}
 
-% 
-% Halaman sampul depan PENS
-% 
-
-
-\begin{titlepage}
-  \color{white}
-  \AddToHookNext{shipout/background}{
+\newcommand{\sampulPENS}[3]{%
+  \begin{titlepage}
     \begin{tikzpicture}[remember picture,overlay]
-      \node at ([yshift=-3cm]current page.center) {
-        \includegraphics[width=\paperwidth, height=25cm]{assets/logo/background_sampul.png}
-      };
-    \end{tikzpicture}
-  }
-  \begin{singlespace*}
-    \begin{center}
-      \vspace*{-3cm}
-      \begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
-        \includegraphics[width=3.88cm, height = 3.5cm]{assets/logo/logo_pens.png}
-        & \raisebox{1cm}{\textcolor{blue}{\fontsize{20}{24}\bo{PROYEK AKHIR}}}
-      \end{tabular*}
-      
-      \vspace*{3.0cm}
-      % judul thesis harus dalam 14pt Times New Roman
-      \large
-      \bo{\Judul} \\[1.0cm]
-      
-      % Sesuaikan spacing agar semua informasi muat dalam satu halaman 
-      \vspace*{2.5cm}
-      
-      % penulis dan nrp
-      \large
-      \ifx\blank\nrpDua
-        \bo{\PenulisSatu} \\
-        \bo{\nrpSatu} \\
-      \else
-        \bo{\PenulisSatu~/ \nrpSatu~/ \ProgramSatu}\\
-        \bo{\PenulisDua~/ \nrpDua~/ \ProgramDua}\\
-      \fi
-      \ifx\blank\nrpTiga\else
-        \bo{\PenulisTiga~/ \nrpTiga~/ \ProgramTiga}\\
-      \fi
+      \node[anchor=north west,inner sep=0pt] at
+        ([xshift=3cm,yshift=-0.8cm]current page.north west) {#2};
+      \node[anchor=east,inner sep=0pt,text=#1] at
+        ([xshift=-3.5cm,yshift=-3.5cm]current page.north east)
+        {\bfseries\fontsize{20}{24}\selectfont PROYEK AKHIR};
+    \end{tikzpicture}%
+    \centering
+    \color{#3}
+    \singlespacing
+    \vspace*{3.3cm}
+    {\bfseries\fontsize{18}{21}\selectfont\Judul\par}
 
-      \vspace*{1.0cm}
+    \vfill
+    {\bfseries\fontsize{16}{19}\selectfont
+      \penulisSatu\\
+      NRP. \nrpSatu\par
+      \vspace{0.8cm}
+      DOSEN PEMBIMBING\par
+      \vspace{0.2cm}
+      \pembimbingSatu\\
+      NIP. \nipPembimbingSatu\par
+      \vspace{0.5cm}
+      \pembimbingDua\\
+      NIP. \nipPembimbingDua\par
+    }
 
-      \large
-      \bo{DOSEM PEMBIMBING} \\
-      \ifx\blank\pembimbingTiga
-        \bo{\pembimbingSatu} \\
-        \bo{\nipPembimbingSatu} \\
-        \vspace*{0.5cm}
-        \bo{\pembimbingDua} \\
-        \bo{\nipPembimbingDua} \\
-      \else
-        \bo{\pembimbingSatu} \\
-        \bo{\nipPembimbingSatu} \\
-        \vspace*{0.5cm}
-        \bo{\pembimbingDua} \\
-        \bo{\nipPembimbingDua} \\
-        \vspace*{0.5cm}
-        \bo{\pembimbingTiga} \\
-        \bo{\nipPembimbingTiga} \\
-      \fi
-      
-      % Sesuaikan spacing agar semua informasi muat dalam satu halaman 
-      \vspace*{4.0 cm}
-      
-      % informasi mengenai fakultas dan program studi
-      \large
-      \bo{
-        PROGRAM STUDI \jenjangPendidikan \\
-        \ProgramSatu \\
-        \departemen\\                
-      }
+    \vfill
+    {\bfseries\fontsize{16}{19}\selectfont
+      PROGRAM STUDI \jenjangPendidikan\\
+      \ProgramSatu\\
+      \MakeUppercase{\departemen}\par
+      \vspace{0.8cm}
+      POLITEKNIK ELEKTRONIKA NEGERI SURABAYA\\
+      \tahunSekarang\par
+    }
+    \vspace*{1.3cm}
+  \end{titlepage}%
+}
 
-      \vspace*{1.0cm}
-
-      \large
-      \bo{
-        POLITEKNIK ELEKTRONIKA NEGERI SURABAYA \\
-        \tahunSekarang
-      }
-      \normalsize
-    \end{center}
-  \end{singlespace*}
-\end{titlepage}
+\AddToHookNext{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[kuningPENS] ([yshift=-5cm]current page.north west)
+      rectangle ([yshift=-5.5cm]current page.north east);
+    \fill[biruPENS] ([yshift=-5.5cm]current page.north west)
+      rectangle (current page.south east);
+  \end{tikzpicture}%
+}
+\sampulPENS{biruPENS}
+  {\includegraphics[width=3.88cm,height=3.5cm,keepaspectratio]{assets/logo/logo_pens.png}}
+  {white}

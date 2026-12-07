@@ -1,87 +1,111 @@
-%
-% Template Laporan Skripsi/Thesis PENS
-%
-% @author  Lucky Mahendra Purba
-% @version 1.0.0
-% @Special thanks to Ichlasul Affan, Azhar Kurnia
-%
-% Dokumen ini dibuat berdasarkan
-% konfigurasi LaTeX yang digunakan Lucky ketika membuat laporan skripsi
-% aturan penulisan skripsi yang dikeluarkan PENS pada tahun 2025,
-%
-
-%
-% Tipe dokumen adalah report dengan satu kolom.
-%
-
-\documentclass[12pt, a4paper, onecolumn, twoside, openright, final]{report}
-\raggedbottom
-
+\documentclass[12pt,a4paper,onecolumn,twoside,openany]{report}
 \usepackage{_internals/pens-book}
-\UseRawInputEncoding
-% Load konfigurasi khusus untuk laporan yang sedang dibuat
+\usepackage{tabularx}
+\usepackage{fvextra}
+\usepackage{iftex}
+
+\geometry{showframe=false}
+\iftutex
+  \AtBeginDocument{%
+    \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}%
+    \setmonofont{lmmono10-regular.otf}%
+  }
+\fi
+\raggedbottom
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=5000
+\widowpenalty=5000
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries\centering}
+  {\MakeUppercase{\chaptername}\ \thechapter}
+  {2pt}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\subsubsection}{\normalfont\normalsize}{\thesubsubsection}{1em}{}
+\setcitestyle{numbers,square}
+\counterwithin{equation}{chapter}
+\captionsetup{labelsep=space}
+\settocbibname{DAFTAR PUSTAKA}
+\renewcommand{\bibfont}{\singlespacing}
+\setlength{\bibsep}{5pt}
+\setlength{\cftbeforechapskip}{5pt}
+\setlength{\cftchapnumwidth}{3.7em}
+\renewcommand{\cftchappresnum}{BAB~}
+\setlength{\cftsubsubsecnumwidth}{3.8em}
+
+% Lebar relatif kolom tabularx, dengan total faktor sama dengan jumlah kolom.
+\newcolumntype{Y}[1]{>{\hsize=#1\hsize\linewidth=\hsize\raggedright\arraybackslash}X}
+\newcolumntype{Z}[1]{>{\hsize=#1\hsize\linewidth=\hsize\centering\arraybackslash}X}
+
+\newcommand{\halamankosong}[1]{%
+  \clearpage
+  \thispagestyle{empty}%
+  \vspace*{\fill}%
+  \begin{center}#1\end{center}%
+  \vspace*{\fill}%
+  \clearpage
+}
+
+\newcommand{\babAwal}[2][14]{%
+  \chapter*{\fontsize{#1}{24}\selectfont #2}%
+  \addcontentsline{toc}{chapter}{#2}%
+}
+
+\newcommand{\halamanAwalGanjil}{%
+  \clearpage
+  \ifodd\value{page}\else
+    \thispagestyle{empty}%
+    \null\newpage
+  \fi
+}
+
 \input{config/settings}
-% Daftar pemenggalan suku kata dan istilah dalam LaTeX
-\include{_internals/hypeindonesia}
-% Daftar istilah yang mungkin perlu ditandai
-%\input{config/istilah}
-% Awal bagian
-\makeglossaries
+\input{_internals/hypeindonesia}
+\setupglossaries{automake=false}
+
 \begin{document}
+\hypersetup{pageanchor=false}
+\input{_internals/sampul}
+\input{_internals/sampul-putih}
+\input{_internals/lembar-pengesahan}
+\addtocontents{toc}{\protect\begingroup\protect\let\protect\cftchapleader\protect\hfill}
+\addtocontents{toc}{\protect\contentsline{chapter}{HALAMAN JUDUL}{}{front.judul}}
+\addtocontents{toc}{\protect\contentsline{chapter}{HALAMAN PENGESAHAN}{}{front.pengesahan}}
+\addtocontents{toc}{\protect\endgroup}
 
-%
-% Sampul Laporan
-%
-\include{_internals/sampul}
-\ifodd\thechapterpagecount\forceclearchapter\fi
-
-\include{_internals/sampul-putih}
-\ifodd\thechapterpagecount\forceclearchapter\fi
-
-\include{_internals/lembar-pengesahan}
-\ifodd\thechapterpagecount\forceclearchapter\fi
-
+\hypersetup{pageanchor=true}
 \pagenumbering{roman}
-
-\addChapter{Pernyataan Orisinalitas}
-\include{src/00-frontMatter/pernyataan-orisinalitas}
-\ifodd\thechapterpagecount\forceclearchapter\fi
-
-\addChapter{Penyataan HakCipta}
-\include{src/00-frontMatter/pernyataan-hakcipta}
-\ifodd\thechapterpagecount\forceclearchapter\fi
-
 \pagestyle{first-pages}
-%
-% Abstrak
-%
-\addChapter{Abstrak}
-\include{src/00-frontMatter/abstrak}
-\include{src/00-frontMatter/abstrac}
-\include{src/00-frontMatter/kata-pengantar}
+\input{src/00-frontMatter/pernyataan-orisinalitas}
+\input{src/00-frontMatter/pernyataan-hakcipta}
+\input{src/00-frontMatter/abstrak}
+\halamanAwalGanjil
+\input{src/00-frontMatter/abstrac}
+\halamanAwalGanjil
+\input{src/00-frontMatter/kata-pengantar}
+\halamanAwalGanjil
 
+\settocname{DAFTAR ISI}
+\setlofname{DAFTAR GAMBAR}
+\setlotname{DAFTAR TABEL}
+{%
+  \singlespacing
+  \fontsize{12}{13}\selectfont
+  \setlength{\cftbeforechapskip}{2pt}%
+  \tableofcontents
+}
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
 
-%
-% Daftar Isi, Gambar, dan Tabel
-%
-
-\addDefaultListPage{\tableofcontents}
-\addDefaultListPage{\listoffigures}
-\addDefaultListPage{\listoftables}
-
-% Kembalikan pengaturan chapter dan daftar isi ke aturan awal mulai dari halaman ini
-\noCAPinToC
-\ifodd\thechapterpagecount\clearpage\else\forceclearchapter\fi
-
-%
-% Gunakan penomoran Arab (1, 2, 3, ...) setelah bagian ini.
-%
 \pagenumbering{arabic}
 \pagestyle{standard}
-\setoddevenheader
-\include{src/01-body/bab1}
-
-
-
-
+\input{src/01-body/bab1}
+\input{src/01-body/bab2}
+\halamankosong{(halaman ini sengaja dikosongkan)}
+\input{src/01-body/bab3}
+\bibliography{references}
 \end{document}

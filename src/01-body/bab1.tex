@@ -1,154 +1,86 @@
-%-----------------------------------------------------------------------------%
-\chapter{\babSatu}
-\label{bab:1}
-%-----------------------------------------------------------------------------%
-Pada bab ini, akan dijelaskan tentang latar belakang dan permasalahan yang diselesaikan pada penelitian ini.
+\chapter{PENDAHULUAN}
 
+\section{LATAR BELAKANG}
 
-%-----------------------------------------------------------------------------%
-\section{Latar Belakang}
-\label{sec:latarBelakang}
-%-----------------------------------------------------------------------------%
+Dungeon merupakan salah satu bentuk desain level yang tersusun atas ruangan-ruangan yang saling terhubung melalui pintu atau jalur penghubung \citep{vianaProceduralDungeonGeneration2021}. Dalam permainan dengan struktur sesi berulang seperti \emph{roguelike} dan \emph{roguelite}, generasi level secara prosedural dapat digunakan untuk menghasilkan berbagai susunan ruangan dan alternatif jalur permainan, sebagaimana diterapkan pada game \emph{Slay the Spire} \citep{bazzazAnalysisUncertaintyProcedural2025}. Penyusunan setiap konfigurasi dungeon secara manual mengharuskan pengembang menentukan susunan, fungsi, dan koneksi antarruangan untuk setiap variasi yang ingin dihasilkan. Oleh karena itu, diperlukan pendekatan otomatisasi yang dapat mengurangi kebutuhan penyusunan konten secara manual dengan tetap mempertimbangkan kontrol terhadap karakteristik level yang dihasilkan \citep{malekiProceduralContentGeneration2024}, \citep{lindenProceduralGenerationDungeons2014}.
 
-Tugas Akhir merupakan salah satu kegiatan yang menjadi "penentu nasib" atas lulusnya seorang mahasiswa dari suatu universitas.
-Umumnya, mahasiswa yang mengerjakan Tugas Akhir diwajibkan untuk menuliskan sebuah laporan dengan tata bahasa ilmiah dan dengan ketentuan \f{format} tertentu.
-Laporan tersebut, memiliki struktur yang kurang lebih mirip, dari manapun fakultas asal seorang mahasiswa.
+Salah satu pendekatan yang dapat digunakan untuk memenuhi kebutuhan tersebut adalah \emph{Procedural Content Generation} (PCG). PCG merupakan proses pembentukan konten game secara otomatis menggunakan algoritma yang berpotensi mengurangi kebutuhan pekerjaan manual dalam pengembangan game \citep{malekiProceduralContentGeneration2024}. Penerapan PCG dalam pembentukan dungeon telah dilakukan pada game \emph{Dungeon Diver} menggunakan algoritma \emph{Cellular Automata} untuk menghasilkan variasi bentuk level berdasarkan parameter generasi yang ditentukan \citep{hidayatAPPLICATIONPROCEDURALCONTENT2024}. Namun, metode generasi dungeon perlu disesuaikan dengan karakteristik level dan kebutuhan kontrol desain pada game yang dikembangkan.
 
-Umumnya, mahasiswa Universitas Indonesia menggunakan Microsoft Word, OpenOffice, atau \f{rich-text editor} lainnya untuk menyusun laporan Tugas Akhir mereka.
-Akan tetapi, terkadang \f{template} yang dibuat untuk Microsoft Word memiliki beberapa keterbatasan dan inkonsistensi dalam pengaturan tata letak.
-Selain itu, terdapat beberapa hal yang sulit untuk diotomatisasi, contohnya adalah penggunaan sitasi dan pengaturan nomor halaman.
-Oleh karena itu, diperlukan alternatif lain untuk menyusun Tugas Akhir yang lebih nyaman.
+Pembentukan struktur dungeon secara prosedural tidak hanya memerlukan mekanisme pengacakan untuk menghasilkan variasi, tetapi juga pengendalian terhadap karakteristik keluaran agar sesuai dengan kebutuhan desain level. Salah satu tantangan dalam \emph{procedural dungeon generation} adalah menyediakan mekanisme kontrol yang memungkinkan pengembang menentukan karakteristik dungeon yang dihasilkan berdasarkan kebutuhan permainan. Dalam pendekatan \emph{room-based generation}, pengendalian tersebut mencakup susunan ruangan dan hubungan antarruangan \citep{sfikasGeneralPurposeExpressiveAlgorithm2022}. Oleh karena itu, diperlukan mekanisme generasi yang mampu menghasilkan variasi struktur dungeon dengan tetap memperhatikan batasan desain serta keterjangkauan ruangan dari titik awal.
 
-Beberapa mahasiswa Fakultas Ilmu Komputer Universitas Indonesia (Fasilkom UI) di tahun 2010-an mulai menggunakan \gls{latex} untuk menyusun Tugas Akhir.
-Sifat \gls{latex} yang berupa \f{mark up language}, memiliki cara pemakaian yang jauh berbeda dibandingkan \f{rich-text editor} seperti Microsoft Word.
-Awalnya, menyusun tata letak yang sesuai dengan persyaratan Tugas Akhir di UI cukup sulit, karena artinya harus membaca dokumentasi.
-Akan tetapi, dengan kemahiran mereka dalam menyusun kode yang mudah dibaca dan terstruktur, struktur yang mereka buat dapat dijadikan sebuah \f{template} yang konsisten tata letaknya hingga bertahun-tahun berikutnya.
-Dengan menggunakan sebuah \f{template}, mahasiswa cukup mengetikkan isi dari Tugas Akhir mereka tanpa harus repot mengatur ulang tata letak secara manual.
-Mahasiswa bisa menggunakan \f{macro} atau perintab yang sudah disediakan untuk \f{template}.
+Penelitian terdahulu telah menerapkan pendekatan \emph{Answer Set Programming} (ASP) untuk pembentukan level secara prosedural pada game \emph{roguelike} menggunakan Godot Engine \citep{setaApplicationASPProcedural}. Pendekatan tersebut menggunakan pemrograman deklaratif dalam menentukan konfigurasi level berdasarkan aturan yang ditetapkan. Berbeda dengan pendekatan tersebut, penelitian ini menerapkan representasi \emph{layered Directed Acyclic Graph} (DAG) dengan mekanisme pemilihan ruangan berbobot, penyesuaian kapasitas ruangan, dan pembentukan koneksi berdasarkan kuota pintu keluar. Sistem dikembangkan menggunakan Godot Engine 4.x dan GDScript dengan memanfaatkan dukungan pengembangan game 2D yang tersedia pada Godot Engine \citep{ListFeatures}.
 
- \gls{latex} ini secara signifikan.
-Perubahan pada \f{template} ini dilakukan pertama kali pada semester gasal tahun ajaran 2019/2020.
-Perubahan dilakukan mengingat adanya kebutuhan dari mahasiswa Lab \f{Reliable Software Engineering} (RSE), Fasilkom UI untuk menyusun Tugas Akhir menggunakan \gls{latex}.
-\f{Template} ini kemudian di-\f{maintain} secara berkala, mengikuti umpan balik dan pendapat pengguna \f{template} ini, tidak hanya dari Fasilkom UI, namun juga dari berbagai fakultas lain di UI.
-Dengan mulai meluasnya penggunaan \f{template} Tugas Akhir UI ini, diperlukan sebuah contoh penggunaan untuk memudahkan mahasiswa yang baru mulai melaksanakan Tugas Akhir mereka.
-Dokumen dan repositori ini, diharapkan selain menjadi repositori kode \f{template}, juga menjadi repositori contoh penggunaan \f{template} dan panduan penggunaan \f{template}.
+Selain memenuhi batasan struktural, karakteristik keluaran sistem generasi dungeon perlu dievaluasi secara kuantitatif. Salah satu pendekatan evaluasi yang dapat digunakan adalah \emph{Expressive Range Analysis} (ERA), yaitu pendekatan untuk menganalisis distribusi karakteristik konten yang dihasilkan oleh generator berdasarkan metrik yang telah ditentukan \citep{bazzazLevelGenerationConstrained2025}. Pendekatan tersebut digunakan untuk mengamati variasi hasil generasi dari aspek percabangan, jumlah alternatif jalur, dan komposisi tipe ruangan.
 
+Berdasarkan latar belakang tersebut, penelitian ini mengembangkan sistem \emph{Procedural Room-Based Generation} untuk dungeon level pada game \emph{roguelite} 2D \emph{top-down} menggunakan Godot Engine. Sistem yang dikembangkan berfokus pada pembentukan topologi dungeon berbasis graf berlapis dengan mempertimbangkan kapasitas pintu ruangan dan menerapkan algoritma \emph{Depth-First Search} (DFS) sebagai mekanisme pemeriksaan keterjangkauan ruangan. Evaluasi penelitian diarahkan pada validitas struktural graf, konsistensi hasil generasi berdasarkan \emph{seed} dan konfigurasi yang sama, serta analisis variasi karakteristik dungeon yang dihasilkan.
 
+\section{PERMASALAHAN}
 
-%-----------------------------------------------------------------------------%
-\section{Permasalahan}
-\label{sec:masalah}
-%-----------------------------------------------------------------------------%
-\todo{Sebutkan permasalahan penelitian Anda dari latar belakang tersebut.}
+Dalam pengembangan dungeon berbasis ruangan, penyusunan struktur level secara manual mengharuskan pengembang menentukan susunan ruangan dan hubungan antarruangan untuk setiap konfigurasi dungeon yang ingin dihasilkan. Penggunaan \emph{Procedural Content Generation} (PCG) memungkinkan proses pembentukan konten dilakukan secara otomatis melalui algoritma sehingga berpotensi mengurangi kebutuhan pekerjaan manual dalam pengembangan level \citep{malekiProceduralContentGeneration2024}. Namun, penerapan PCG tidak hanya berkaitan dengan kemampuan menghasilkan variasi konten, tetapi juga kemampuan mengendalikan hasil generasi agar sesuai dengan kebutuhan desain level \citep{lindenProceduralGenerationDungeons2014}.
 
-Latar belakang yang telah dijelaskan pada \sect~\ref{sec:latarBelakang}, menjelaskan bahwa diperlukan sebuah \f{template}~\gls{latex} Tugas Akhir UI yang konsisten dan bisa disesuaikan dengan peraturan terbaru dari universitas.
-Selain itu, diperlukan juga sebuah \f{tutorial} (panduan penggunaan) yang memudahkan pengguna \f{template} di masa yang akan datang.
+Pada pendekatan \emph{room-based generation}, struktur dungeon dapat direpresentasikan dalam bentuk graf, sehingga susunan dan hubungan antarruangan dapat ditentukan melalui aturan generasi \citep{sfikasGeneralPurposeExpressiveAlgorithm2022}. Permasalahan yang muncul adalah bagaimana membentuk variasi struktur dungeon dengan tetap memenuhi batasan desain, seperti susunan lapisan, kapasitas koneksi antarruangan, dan keterjangkauan ruangan. Pembentukan koneksi yang tidak mempertimbangkan batasan tersebut berpotensi menghasilkan struktur dungeon yang tidak sesuai dengan kebutuhan desain, misalnya ruangan yang tidak dapat dijangkau dari titik awal. Selain itu, penggunaan mekanisme pengacakan dalam proses generasi memerlukan kemampuan untuk mereproduksi hasil berdasarkan \emph{seed} dan konfigurasi yang sama agar keluaran sistem dapat diperiksa kembali secara konsisten.
 
-%-----------------------------------------------------------------------------%
-\subsection{Definisi Permasalahan}
-\label{sec:definisiMasalah}
-%-----------------------------------------------------------------------------%
-Berikut ini adalah rumusan permasalahan dari penelitian yang dilakukan:
+Permasalahan berikutnya berkaitan dengan evaluasi karakteristik dungeon yang dihasilkan. Perbedaan hasil generasi secara visual belum cukup untuk menjelaskan karakteristik variasi struktur dungeon secara kuantitatif. Evaluasi terhadap keluaran generator dapat dilakukan dengan menganalisis distribusi hasil generasi berdasarkan sejumlah metrik yang merepresentasikan karakteristik konten \citep{bazzazLevelGenerationConstrained2025}. Oleh karena itu, diperlukan pengukuran terhadap karakteristik struktural dungeon untuk mengetahui variasi percabangan, alternatif jalur, serta komposisi tipe ruangan yang dihasilkan oleh sistem.
+
+Berdasarkan permasalahan tersebut, dirumuskan pertanyaan penelitian sebagai berikut:
+
 \begin{enumerate}
-	\item Bagaimana cara menyusun \f{template}~\gls{latex} Tugas Akhir di Universitas Indonesia?
-	\item Bagaimana cara mengajarkan penggunaan \f{template} dan bahasa \gls{latex} secara umum ke mahasiswa yang akan menjalani Tugas Akhir?
-\end{enumerate}
-\todo{Tuliskan permasalahan yang ingin diselesaikan. Bisa juga berbentuk pertanyaan}
-
-%-----------------------------------------------------------------------------%
-\subsection{Batasan Permasalahan}
-\label{sec:batasanMasalah}
-%-----------------------------------------------------------------------------%
-Berikut ini adalah asumsi yang digunakan sebagai batasan penelitian ini:
-\begin{enumerate}
-	\item Salah satu batasannya adalah, ini hanya \f{template}.
+  \item Bagaimana merancang dan mengimplementasikan sistem \emph{procedural room-based dungeon generation} yang mampu menghasilkan variasi struktur dungeon berdasarkan batasan desain menggunakan Godot Engine dan GDScript?
+  \item Bagaimana memastikan validitas struktur dan keterjangkauan ruangan serta memeriksa konsistensi hasil generasi berdasarkan \emph{seed} dan konfigurasi dungeon yang sama?
+  \item Bagaimana menganalisis karakteristik dan variasi struktur dungeon yang dihasilkan menggunakan metrik struktural graf dan \emph{Expressive Range Analysis}?
 \end{enumerate}
 
-\todo{Umumnya ada asumsi atau batasan yang digunakan untuk menjawab pertanyaan-pertanyaan penelitian diatas.}
+\section{BATASAN MASALAH}
 
-
-%-----------------------------------------------------------------------------%
-\section{Tujuan Penelitian}
-\label{sec:tujuan}
-%-----------------------------------------------------------------------------%
-Berikut ini adalah tujuan penelitian yang dilakukan:
-\begin{enumerate}
-	\item Untuk memberikan \f{template} yang dapat mempermudah skripsi orang lain.
-\end{enumerate}
-
-\todo{Tuliskan tujuan penelitian Anda di bagian ini.}
-
-
-%-----------------------------------------------------------------------------%
-\section{Manfaat Penelitian}
-\label{sec:manfaat}
-%-----------------------------------------------------------------------------%
-Berikut ini adalah manfaat penelitian yang dilakukan:
-\begin{enumerate}
-	\item Penelitian ini memberikan \f{template} yang harapannya dapat mempermudah skripsi orang lain.
-\end{enumerate}
-
-\todo{Tuliskan tujuan penelitian Anda di bagian ini.}
-
-
-%-----------------------------------------------------------------------------%
-\section{Posisi Penelitian}
-\label{sec:posisiPenelitian}
-%-----------------------------------------------------------------------------%
-\todo{
-	Sebutkan posisi penelitian Anda. Ada baiknya jika Anda menggunakan gambar atau diagram.
-	Template ini telah menyediakan contoh cara memasukkan gambar.
-}
-
-\begin{figure}
-	\centering
-	%\includegraphics[width=0.4\textwidth]{assets/pics/makara.png}
-	\caption{Penjelasan singkat terkait gambar.}
-	\label{fig:research_position}
-\end{figure}
-
-\todo{
-	Jelaskan \pic~\ref{fig:research_position} di sini.
-	Setiap gambar yang dimasukkan ke tugas akhir \bo{WAJIB} untuk dijelaskan oleh minimal satu paragraf.
-}
-
-
-%-----------------------------------------------------------------------------%
-\section{Langkah Penelitian}
-\label{sec:langkahPenelitian}
-%-----------------------------------------------------------------------------%
-\todo{
-	Subbab ini umumnya menjelaskan metode penelitian, jika metode yang digunakan cukup sederhana.
-	Jika metode yang digunakan cukup kompleks atau ada kewajiban dari fakultas Anda untuk menjelaskan metode secara rinci, gunakan Bab 3 untuk menjelaskan Metodologi Penelitian.
-}
-Berikut ini adalah langkah penelitian yang telah dilakukan:
-\begin{enumerate}
-	\item Tinjauan literatur \\
-	Pada tahap ini, dipelajari teori-teori yang terkait dengan penelitian ini untuk mendapatkan konsep dasar yang dibutuhkan dalam mencapai tujuan penelitian.
-	\item Analisis implementasi dan kesimpulan \\
-	Pada tahap ini, digunakan studi kasus untuk analisis terkait kegunaan \f{template}.
-	Setelah melakukan analisis tersebut, ditarik kesimpulan keseluruhan dari penelitian ini.
-\end{enumerate}
-
-
-%-----------------------------------------------------------------------------%
-\section{Sistematika Penulisan}
-\label{sec:sistematikaPenulisan}
-%-----------------------------------------------------------------------------%
-Sistematika penulisan laporan adalah sebagai berikut:
 \begin{itemize}
-	\item Bab 1 \babSatu \\
-	    Bab ini mencakup latar belakang, cakupan penelitian, dan pendefinisian masalah.
-	\item Bab 2 \babDua \\
-	    Bab ini mencakup pemaparan terminologi dan teori yang terkait dengan penelitian berdasarkan hasil tinjauan pustaka yang telah digunakan, sekaligus memperlihatkan kaitan teori dengan penelitian.
-	\item Bab 3 \babTiga \\
-	    Apa itu Bab 3?
-	\item Bab 4 \babEmpat \\
-		Apa itu Bab 4?
-	\item Bab 5 \babLima \\
-	    Apa itu Bab 5?
-	\item Bab 6 \kesimpulan \\
-	    Bab ini mencakup kesimpulan akhir penelitian dan saran untuk pengembangan berikutnya.
+  \item Sistem PCG berfokus pada generasi struktur ruangan dan koneksi antar ruangan (\emph{room graph}) menggunakan pendekatan \emph{layered directed acyclic graph} (DAG), bukan pada \emph{tile-level terrain generation} secara bebas.
+  \item Implementasi sistem menggunakan Godot Engine 4.x dengan GDScript sebagai bahasa pemrograman utama.
+  \item Sistem dikembangkan untuk game bergenre roguelite dengan perspektif 2D \emph{top-down.}
+  \item Evaluasi sistem dibatasi pada pengujian validitas struktural, keterjangkauan ruangan, konsistensi hasil generasi berdasarkan \emph{seed}, serta analisis karakteristik dan variasi struktur dungeon secara kuantitatif menggunakan pendekatan \emph{Expressive Range Analysis} (ERA).
+  \item Pengembangan mekanisme permainan lainnya, seperti sistem \emph{skill} dan \emph{character progression}, tidak termasuk dalam ruang lingkup penelitian.
+  \item Evaluasi tidak mencakup pengukuran pengalaman pemain, tingkat kepuasan, \emph{player retention}, maupun \emph{replayability} secara langsung.
+  \item Variasi konten visual ruangan bergantung pada aset yang disediakan oleh tim, sehingga fokus variasi penelitian ini adalah pada \emph{topologi graph,} bukan pada variasi visual ruangan.
 \end{itemize}
 
-\todo{Anda bisa mengubah atau menambahkan penjelasan singkat mengenai isi masing-masing bab. Setiap tugas akhir pasti ada yang berbeda pada bagian ini.}
+\section{TUJUAN}
+
+Penelitian proyek akhir ini bertujuan untuk merancang dan mengimplementasikan sistem \emph{Procedural Room-Based Generation} berbasis \emph{layered Directed Acyclic Graph} (DAG) pada game \emph{roguelite} 2D \emph{top-down} menggunakan Godot Engine dan GDScript. Pendekatan yang dikembangkan mengombinasikan pemilihan ruangan berbobot dengan mekanisme pembentukan koneksi yang mempertimbangkan kapasitas pintu ruangan dan batasan struktur dungeon, sehingga proses generasi dapat dilakukan secara otomatis dengan tetap memperhatikan kebutuhan desain level.
+
+Sistem dilengkapi dengan mekanisme validasi struktural dan pemeriksaan keterjangkauan ruangan menggunakan algoritma \emph{Depth-First Search} (DFS), serta mekanisme generasi berbasis \emph{seed} untuk mendukung reproduksibilitas hasil. Penelitian ini juga bertujuan untuk mengevaluasi validitas struktur dungeon, konsistensi hasil generasi, serta menganalisis karakteristik dan variasi keluaran sistem secara kuantitatif menggunakan pendekatan \emph{Expressive Range Analysis} (ERA).
+
+\section{MANFAAT}
+
+Penelitian proyek akhir ini diharapkan dapat memberikan manfaat dalam pengembangan teknologi \emph{Procedural Content Generation} (PCG), khususnya pada pembentukan dungeon berbasis ruangan dalam game \emph{roguelite} 2D \emph{top-down}.
+
+Bagi pengembang game, sistem yang dikembangkan dapat digunakan sebagai pendekatan untuk mengotomatisasi pembentukan variasi struktur dungeon tanpa harus menentukan setiap konfigurasi ruangan dan koneksi antarruangan secara manual. Selain itu, penelitian ini dapat menjadi referensi teknis dalam pengembangan sistem generasi dungeon berbasis graf yang mempertimbangkan batasan desain menggunakan Godot Engine dan GDScript.
+
+Bagi akademisi dan peneliti di bidang teknologi game, penelitian ini diharapkan dapat menyediakan dokumentasi mengenai perancangan dan implementasi sistem \emph{room-based dungeon generation}, serta hasil evaluasi kuantitatif terhadap karakteristik struktur dungeon yang dihasilkan. Dokumentasi dan hasil evaluasi tersebut dapat digunakan sebagai referensi untuk penelitian dan pengembangan sistem PCG selanjutnya.
+
+\section{SISTEMATIKA PENULISAN}
+
+Sistematika penulisan buku proyek akhir ini terdiri atas lima bab dengan susunan pembahasan sebagai berikut:
+
+\begin{table}[H]
+  \centering
+  \small\singlespacing
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{|Y{.38}|Y{1.62}|}
+    \hline
+    \textbf{Bab 1} &
+    \textbf{Pendahuluan}\par Membahas latar belakang penelitian mengenai kebutuhan pembentukan struktur dungeon secara prosedural, permasalahan penelitian, batasan masalah, tujuan, manfaat, serta sistematika penulisan buku proyek akhir. \\
+    \hline
+    \textbf{Bab 2} &
+    \textbf{Kajian Pustaka}\par Membahas deskripsi permasalahan secara lebih mendalam, teori penunjang yang meliputi \emph{PCG}, \emph{room-based dungeon generation}, teori graf, algoritma \emph{Depth-First Search}, \emph{Expressive Range Analysis}, genre \emph{roguelite}, Godot Engine dan GDScript, serta penelitian terkait yang mendukung pengembangan sistem. \\
+    \hline
+    \textbf{Bab 3} &
+    \textbf{Desain Sistem}\par Membahas deskripsi solusi dan metodologi pengembangan sistem \emph{PCG} berbasis \emph{layered Directed Acyclic Graph} (DAG), yang mencakup analisis kebutuhan sistem, perancangan arsitektur, pengembangan komponen dan algoritma generasi dungeon, implementasi sistem pada Godot Engine, serta metode evaluasi sistem. \\
+    \hline
+    \textbf{Bab 4} &
+    \textbf{Eksperimen dan Analisis}\par Membahas parameter dan prosedur eksperimen, karakteristik data, hasil pengujian validitas struktural dan keterjangkauan ruangan, konsistensi hasil generasi berdasarkan \emph{seed}, serta analisis kuantitatif terhadap karakteristik dan variasi struktur dungeon yang dihasilkan. \\
+    \hline
+    \textbf{Bab 5} &
+    \textbf{Penutup}\par Membahas kesimpulan penelitian berdasarkan hasil implementasi, eksperimen, dan analisis yang telah dilakukan, serta saran untuk pengembangan sistem pada penelitian selanjutnya. \\
+    \hline
+  \end{tabularx}
+\end{table}
