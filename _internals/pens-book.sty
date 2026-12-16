@@ -76,7 +76,12 @@
 
 % Membantu penulisan notasi matematika terutama untuk dokumen dengan banyak
 % rumus.
-\usepackage{amsmath}
+\usepackage[reqno]{amsmath}
+\let\pens@inlinetagform\tagform@
+\renewcommand{\tagform@}[1]{%
+  \maketag@@@{\bfseries(\ignorespaces#1\unskip\@@italiccorr)}%
+}
+\DeclareRobustCommand{\eqref}[1]{\textup{\pens@inlinetagform{\ref{#1}}}}
 \usepackage{amsfonts}
 \usepackage{newtxtext,newtxmath} % complete Times New Roman font
 \usepackage{bm}

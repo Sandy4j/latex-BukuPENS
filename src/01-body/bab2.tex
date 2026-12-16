@@ -36,12 +36,12 @@ Penggunaan \emph{seed} yang sama pada algoritma PRNG dengan kondisi awal yang sa
 
 \begin{figure}[H]
   \centering
-  \colorbox{black!85}{\includegraphics[width=9.9cm]{assets/gambar/ilustrasi-prng.png}}
+  \colorbox{black!85}{\includegraphics[width=9.9cm]{assets/gambar/bab2/ilustrasi-prng.png}}
   \caption{Ilustrasi Pseudorandom}
   \label{fig:prng}
 \end{figure}
-
-\subsubsection{Weighted Random Selection}
+ 
+\subsubsection{\textbf{Weighted Random Selection}}
 
 \emph{Weighted Random Selection} merupakan metode pemilihan elemen secara acak berdasarkan bobot relatif yang diberikan kepada setiap elemen. Berbeda dengan pemilihan acak seragam yang memberikan peluang sama kepada seluruh elemen, pemilihan berbobot memungkinkan setiap elemen memiliki probabilitas pemilihan yang berbeda. Elemen dengan bobot yang lebih besar memiliki peluang pemilihan yang lebih besar, sedangkan elemen dengan bobot nol tidak memiliki peluang untuk terpilih \citep{RandomNumberGeneration}.
 Probabilitas pemilihan suatu elemen ditentukan melalui normalisasi bobot elemen terhadap jumlah seluruh bobot yang tersedia. Apabila setiap elemen memiliki bobot nonnegatif dan jumlah seluruh bobot lebih besar dari nol, probabilitas pemilihan elemen dapat dihitung menggunakan Persamaan.
@@ -108,34 +108,43 @@ Selain karakteristik geometris, ruangan dapat dibedakan berdasarkan fungsi yang 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=8.1cm]{assets/gambar/spesifikasi-desain.png}
+  \includegraphics[width=8.1cm]{assets/gambar/bab2/spesifikasi-desain.png}
   \caption{Spesifikasi Desain serta tiga lapisan informasi (L1, L2, L3) pada Implementasi Desain yang dapat diterapkan}
   \label{fig:spesifikasi-desain}
 \end{figure}
 
 \subsection{Teori Graf}
 
-Graf dinyatakan sebagai pasangan \(G = (V, E)\), dengan V sebagai himpunan simpul (\emph{vertices}) dan E sebagai himpunan sisi (\emph{edges}). Pada graf berarah (\emph{directed graph} atau \emph{digraph}), sisi (u, v) menunjukkan hubungan dari simpul u menuju simpul v, sehingga \(E \subseteq V \times V\). Pada graf tak berarah (\emph{undirected graph}), sisi merupakan pasangan simpul tanpa urutan dan tidak menetapkan arah hubungan \citep{cormenIntroductionAlgorithms2009}. Derajat masuk (\emph{in-degree}) menyatakan jumlah sisi yang menuju suatu simpul, sedangkan derajat keluar (\emph{out-degree}) menyatakan jumlah sisi yang meninggalkannya \citep{robertsedgewickDirectedGraphs2020}. Untuk graf berarah tanpa sisi paralel, definisi tersebut dapat dituliskan sebagai Persamaan~\eqref{eq:derajat-simpul}.
+Graf dinyatakan sebagai pasangan \(G = (V, E)\), dengan \(V\) sebagai himpunan simpul (\textit{vertices}) dan \(E\) sebagai himpunan sisi (\textit{edges}). Pada graf berarah (\textit{directed graph} atau \textit{digraph}), sisi \((u,v)\) mengarah dari simpul \(u\) ke simpul \(v\), sehingga \(E \subseteq V \times V\). Pada graf tak berarah (\textit{undirected graph}), sisi merupakan pasangan simpul tanpa urutan \citep{cormenIntroductionAlgorithms2009}.
 
-\begin{equation}
-  \begin{aligned}
+Derajat masuk (\textit{in-degree}) menyatakan jumlah sisi yang menuju suatu simpul, sedangkan derajat keluar (\textit{out-degree}) menyatakan jumlah sisi yang meninggalkannya \citep{robertsedgewickDirectedGraphs2020}. Untuk graf berarah tanpa sisi paralel, kedua derajat tersebut didefinisikan pada Persamaan~\eqref{eq:derajat-simpul}.
+\begin{flalign}
+  &\hspace{10mm}\begin{aligned}
     d^{-}(v) &= \lvert\{u \in V \mid (u,v) \in E\}\rvert, \\
     d^{+}(v) &= \lvert\{w \in V \mid (v,w) \in E\}\rvert.
-  \end{aligned}
+  \end{aligned} &&
   \label{eq:derajat-simpul}
-\end{equation}
+\end{flalign}
 
-Pada Persamaan~\eqref{eq:derajat-simpul}, \(d^{-}(v)\) dan \(d^{+}(v)\) masing-masing merupakan derajat masuk dan derajat keluar simpul v, sedangkan \(\lvert\cdot\rvert\) menyatakan banyaknya anggota himpunan. Dengan demikian, \(d^{+}(v) > 1\) menunjukkan adanya beberapa pilihan penerus langsung, sementara \(d^{-}(v) > 1\) menunjukkan adanya beberapa pendahulu langsung.
+Pada Persamaan~\eqref{eq:derajat-simpul}, \(d^{-}(v)\) dan \(d^{+}(v)\) masing-masing menyatakan derajat masuk dan derajat keluar simpul \(v\), sedangkan \(\lvert\cdot\rvert\) menyatakan banyaknya anggota himpunan. Nilai \(d^{+}(v) > 1\) menunjukkan adanya beberapa penerus langsung, sedangkan \(d^{-}(v) > 1\) menunjukkan adanya beberapa pendahulu langsung.
 
-Jalur sederhana berarah dapat dinyatakan sebagai urutan \(p = (v_0, v_1, \ldots, v_k)\), dengan simpul-simpul yang berbeda dan \((v_{i-1}, v_i) \in E\) untuk setiap i = 1, …, k. Panjang jalur tersebut adalah k sisi, sedangkan jumlah simpul yang dilaluinya adalah k + 1 \citep{cormenIntroductionAlgorithms2009}. Simpul v disebut terjangkau dari simpul u apabila terdapat jalur berarah dari u menuju v. Keterjangkauan tersebut harus mengikuti arah sisi. Graf berarah disebut terhubung kuat (\emph{strongly connected}) apabila setiap pasangan simpul dapat saling menjangkau. Oleh karena itu, keterjangkauan seluruh simpul dari satu simpul awal s berbeda dengan keterhubungan kuat karena tidak mensyaratkan adanya jalur kembali menuju s atau jalur antarseluruh pasangan simpul \citep{robertsedgewickDirectedGraphs2020}.
+Jalur sederhana berarah dapat dinyatakan sebagai urutan \(p = (v_0, v_1, \ldots, v_k)\) dengan simpul yang berbeda dan \((v_{i-1},v_i) \in E\) untuk setiap \(i = 1,\ldots,k\). Panjang jalur tersebut adalah \(k\) sisi dan jumlah simpul yang dilalui adalah \(k+1\) \citep{cormenIntroductionAlgorithms2009}. Simpul \(v\) terjangkau dari simpul \(u\) apabila terdapat jalur berarah dari \(u\) ke \(v\). Graf berarah disebut terhubung kuat (\textit{strongly connected}) apabila setiap pasangan simpul dapat saling menjangkau \citep{robertsedgewickDirectedGraphs2020}. Keterjangkauan dari satu simpul awal \(s\) hanya mensyaratkan jalur dari \(s\) menuju setiap simpul lain.
 
-\emph{Directed Acyclic Graph} (DAG) merupakan graf berarah yang tidak memiliki siklus berarah. DAG mempunyai urutan topologis (\emph{topological ordering}), yaitu urutan linear simpul yang menempatkan u sebelum v untuk setiap sisi \((u,v) \in E\) \citep{robertsedgewickDirectedGraphs2020}. Sifat tidak bersiklus tidak dengan sendirinya menjamin bahwa seluruh simpul terjangkau dari satu simpul awal tertentu. Sebagai contoh, dua simpul tanpa sisi penghubung membentuk graf tanpa siklus, tetapi tidak saling terjangkau. Selain itu, DAG dengan lebih dari satu simpul tidak dapat terhubung kuat karena jalur dua arah antara simpul yang berbeda akan mengandung siklus berarah.
+Graf asiklik berarah (\textit{directed acyclic graph}, DAG) merupakan graf berarah tanpa siklus berarah. DAG mempunyai urutan topologis (\textit{topological ordering}), yaitu urutan linear simpul yang menempatkan \(u\) sebelum \(v\) untuk setiap sisi \((u,v) \in E\) \citep{robertsedgewickDirectedGraphs2020}. Sebagai contoh, graf dengan dua simpul tanpa sisi merupakan DAG dan kedua simpulnya tidak saling terjangkau. DAG dengan lebih dari satu simpul tidak dapat terhubung kuat karena dua simpul berbeda yang saling menjangkau membentuk lintasan tertutup yang memuat siklus berarah.
 
-Gambar 2.3 memperlihatkan contoh DAG dengan beberapa percabangan dan penggabungan jalur. Arah setiap sisi menentukan hubungan penelusuran antarsimpul, sedangkan tidak adanya siklus berarah membedakannya dari graf berarah umum. Dalam pelapisan DAG, simpul dikelompokkan ke dalam lapisan dengan sisi yang mengarah dari lapisan berindeks lebih rendah menuju lapisan berindeks lebih tinggi (Schulze dkk., 2014). Misalkan \(L_0, L_1, \ldots, L_h\) merupakan lapisan yang saling lepas dan mencakup seluruh simpul, serta \(\ell(v)\) menyatakan indeks lapisan simpul v. Ketentuan arah sisi dapat dituliskan sebagai Persamaan (2.3).
+Pelapisan DAG (\textit{layering}) mengelompokkan simpul ke dalam lapisan berurutan dengan setiap sisi mengarah dari lapisan berindeks lebih rendah ke lapisan berindeks lebih tinggi \citep{schulzeDrawingLayeredGraphs2014}. Misalkan \(L_0,L_1,\ldots,L_h\) merupakan partisi himpunan simpul \(V\), dan \(\ell(v)=i\) jika \(v\in L_i\). Syarat arah sisi dinyatakan pada Persamaan~\eqref{eq:pelapisan-dag}.
+\begin{flalign}
+  &\hspace{10mm}\ell(u) < \ell(v), \qquad \forall (u,v) \in E. &&
+  \label{eq:pelapisan-dag}
+\end{flalign}
 
-Persamaan (2.3) mengizinkan sisi menghubungkan lapisan yang tidak berurutan. Pelapisan disebut \emph{proper layering} apabila setiap sisi hanya menghubungkan dua lapisan berurutan (Schulze dkk., 2014). Kondisi yang lebih khusus tersebut dinyatakan dalam Persamaan (2.4).
+Persamaan~\eqref{eq:pelapisan-dag} mengizinkan sisi yang melompati satu atau lebih lapisan. Jika setiap sisi menghubungkan dua lapisan yang berurutan, pelapisan tersebut disebut \textit{proper layering} \citep{schulzeDrawingLayeredGraphs2014}. Syarat ini dinyatakan pada Persamaan~\eqref{eq:pelapisan-berurutan}.
+\begin{flalign}
+  &\hspace{10mm}\ell(v) = \ell(u) + 1, \qquad \forall (u,v) \in E. &&
+  \label{eq:pelapisan-berurutan}
+\end{flalign}
 
-Berdasarkan Persamaan (2.4), setiap sisi menaikkan indeks lapisan tepat satu. Oleh karena itu, setiap jalur yang ada dari simpul pada lapisan \(L_i\) menuju simpul pada lapisan \(L_j\) mempunyai panjang \(j-i\) sisi. Kesimpulan ini mengikuti penjumlahan kenaikan indeks sepanjang jalur. Jumlah alternatif jalur tetap dapat berbeda meskipun panjangnya sama. Dengan demikian, jumlah jalur, panjang jalur, dan keterjangkauan merupakan karakteristik yang perlu dibedakan ketika menganalisis struktur graf.
+Sebagai contoh, sisi dari \(L_0\) langsung ke \(L_2\) memenuhi Persamaan~\eqref{eq:pelapisan-dag}, tetapi melanggar Persamaan~\eqref{eq:pelapisan-berurutan}. Pada \textit{proper layering}, setiap sisi menaikkan indeks lapisan tepat satu. Untuk setiap jalur yang ada dari \(L_i\) ke \(L_j\), jumlah kenaikan indeks dari awal hingga akhir sama dengan jumlah sisi yang dilalui. Dengan demikian, setiap jalur tersebut memiliki panjang \(j-i\) sisi. Beberapa jalur yang berbeda dapat mempunyai panjang yang sama.
 
 \subsection{Flood Fill Algorithm berbasis DFS}
 
